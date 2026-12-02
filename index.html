@@ -507,6 +507,7 @@ tr:hover td{background:rgba(37,170,225,0.07)}
 <label>Mkt Officer<select id="mks"><option value="">All</option></select></label>
 <label>Search Officer<input id="mk" list="ml" placeholder="Type name..." autocomplete="off"></label><datalist id="ml"></datalist>
 <label>Description<select id="ds"><option value="">All</option></select></label>
+<label>Equipment Description<select id="eqs"><option value="">All</option></select></label>
 <label>Status<select id="sts"><option value="">All</option></select></label>
 <label>Introducer By<select id="ib"><option value="">All</option></select></label></div></div>
 <div class="fb"><h4>Aging &amp; Stage</h4><div class="fr">
@@ -537,6 +538,7 @@ tr:hover td{background:rgba(37,170,225,0.07)}
   <label>Branch<select id="cmBr"><option value="">All</option></select></label>
   <label>Mkt Officer<select id="cmOf"><option value="">All</option></select></label>
   <label>Description<select id="cmDe"><option value="">All</option></select></label>
+  <label>Equipment Description<select id="cmEq"><option value="">All</option></select></label>
   <label>Grant Date<select id="cmGd"><option value="">All</option><option value="3">Last 3 Months</option><option value="6">Last 6 Months</option><option value="12">Last 12 Months</option><option value="A">After 12 Months</option></select></label>
   <label>Grant Month<select id="cmMo"><option value="">All</option></select></label>
   <label>Lending Status<select id="cmLS"><option value="">All</option><option value="R">Current Running</option><option value="S">Settled (Terminated / Completed)</option><option value="P">Repossessed</option><option value="O">Other (Enhanced / Rescheduled)</option></select></label>
@@ -559,6 +561,7 @@ tr:hover td{background:rgba(37,170,225,0.07)}
   <label>Branch<select id="bmBr"><option value="">All</option></select></label>
   <label>Mkt Officer<select id="bmOf"><option value="">All</option></select></label>
   <label>Description<select id="bmDe"><option value="">All</option></select></label>
+  <label>Equipment Description<select id="bmEq"><option value="">All</option></select></label>
   <label>Grant Date<select id="bmGd"><option value="">All</option><option value="3">Last 3 Months</option><option value="6">Last 6 Months</option><option value="12">Last 12 Months</option><option value="A">After 12 Months</option></select></label>
   <label>Grant Month<select id="bmMo"><option value="">All</option></select></label>
   <label>Paid this month<select id="bmPd"><option value="">All</option><option value="p">Paid (after month-end)</option><option value="n">Not paid</option></select></label>
@@ -576,6 +579,7 @@ tr:hover td{background:rgba(37,170,225,0.07)}
   <label>Branch<select id="lmBr"><option value="">All</option></select></label>
   <label>Mkt Officer<select id="lmOf"><option value="">All</option></select></label>
   <label>Description<select id="lmDe"><option value="">All</option></select></label>
+  <label>Equipment Description<select id="lmEq"><option value="">All</option></select></label>
   <label>Grant Date<select id="lmGd"><option value="">All</option><option value="3">Last 3 Months</option><option value="6">Last 6 Months</option><option value="12">Last 12 Months</option><option value="A">After 12 Months</option></select></label>
   <label>Grant Month<select id="lmMo"><option value="">All</option></select></label>
   <button id="lmXl">&#11015; Excel</button>
@@ -689,7 +693,7 @@ function dim(d){return new Date(d.getFullYear(),d.getMonth()+1,0).getDate()}
 var HIST=[],USER=null;try{HIST=JSON.parse(localStorage.getItem("arr_hist")||"[]");USER=JSON.parse(sessionStorage.getItem("arr_user")||"null")}catch(e){}
 /* ===== SEARCH RESULTS PANEL (under the search bar) ===== */
 function qmatch(r,qt){
-  var h=[r.fac,r.name,r.reg,r.town,r.tel,r.mkt,r.branch,r.desc,r.fu,r.omni,r.addr].join(" ").toLowerCase(),hn=h.replace(/[^a-z0-9]/g,"");
+  var h=[r.fac,r.name,r.reg,r.town,r.tel,r.mkt,r.branch,r.desc,r.eq,r.fu,r.omni,r.addr].join(" ").toLowerCase(),hn=h.replace(/[^a-z0-9]/g,"");
   for(var i=0;i<qt.length;i++){var t=qt[i],tn=t.replace(/[^a-z0-9]/g,"");if(h.indexOf(t)<0&&!(tn&&hn.indexOf(tn)>=0))return false}
   return true
 }
@@ -898,6 +902,7 @@ function load(d){
   $("p1").value=91;$("p2").value=91+dim(new Date());
   var ms=Array.from(new Set(R.map(function(r){return r.mkt||"(none)"}))).sort();
   $("ds").innerHTML='<option value="">All</option>'+Array.from(new Set(R.map(function(r){return r.desc||"(none)"}))).sort().map(function(m){return"<option>"+m+"</option>"}).join("");
+  $("eqs").innerHTML='<option value="">All</option>'+Array.from(new Set(R.map(function(r){return r.eq||"(none)"}))).sort().map(function(m){return"<option>"+esc(m)+"</option>"}).join("");
   $("mks").innerHTML='<option value="">All</option>'+ms.map(function(m){return"<option>"+m+"</option>"}).join("");
   var up=function(id,k){$(id).innerHTML='<option value="">All</option>'+Array.from(new Set(R.map(function(r){return r[k]||"(none)"}))).sort().map(function(m){return"<option>"+m+"</option>"}).join("")};
   up("br","branch");up("sts","st");up("ib","ib");
@@ -933,7 +938,7 @@ function odCls(r){var p1=+$("p1").value||91,p2=+$("p2").value||(91+dim(new Date(
   if(nw)return d1?"X":"N";return d1&&pj>=p1&&pj<=p2?"E":""}
 function odc(r){return $("fg").value==="OD"&&odCls(r)==="E"}
 function filt(skipB){
-  var br=$("br").value,mks=$("mks").value,ds=$("ds").value,mk=$("mk").value.trim(),st=$("st").value,vt=$("vt").value,fg=$("fg").value,dn=$("dn").value,sts=$("sts").value,ib=$("ib").value,q=$("q").value.toLowerCase().trim();
+  var br=$("br").value,mks=$("mks").value,ds=$("ds").value,eqf=$("eqs").value,mk=$("mk").value.trim(),st=$("st").value,vt=$("vt").value,fg=$("fg").value,dn=$("dn").value,sts=$("sts").value,ib=$("ib").value,q=$("q").value.toLowerCase().trim();
   var any=Object.keys(bkSel).length;
   var qt=q?q.split(/\s+/).filter(Boolean):[];
   return R.filter(function(r){
@@ -942,6 +947,7 @@ function filt(skipB){
     if(!mSel(br,r.branch))return false;
     if(!mSel(mks,r.mkt||"(none)"))return false;
     if(!mSel(ds,r.desc||"(none)"))return false;
+    if(!mSel(eqf,r.eq||"(none)"))return false;
     if(!mSel(sts,r.st||"(none)"))return false;
     if(!mSel(ib,r.ib||"(none)"))return false;
     if(vt==="L"&&!r.last12)return false;
@@ -1055,7 +1061,7 @@ function draw(){
 
   var rv=$("fg").value,rok=/^R[1-6]$/.test(rv)?rv:"";$("rsel").value=rok;$("rsel").className=rok?"qb on":"qb";$("m_rsel").value=rok;
   $("npb").textContent=$("fg").value==="NP"?"✔ Null Payment":"Null Payment";
-  var fc=["mk","mks","br","ds","sts","ib","st","vt","fg","dn","q"].filter(function(i){return $(i).value}).length+Object.keys(bkSel).length;
+  var fc=["mk","mks","br","ds","eqs","sts","ib","st","vt","fg","dn","q"].filter(function(i){return $(i).value}).length+Object.keys(bkSel).length;
   $("fcnt").textContent=fc+" active";
   $("pnb").className=$("npb").className="qb";
   ({PN:"pnb",NP:"npb"}[$("fg").value]&&($({PN:"pnb",NP:"npb"}[$("fg").value]).className="qb on"));
@@ -1067,9 +1073,9 @@ function draw(){
 }
 var OS=[],BS=[],CUR=[];
 function bar(l,w,v,c,i){return'<div class="bar"'+(i!=null?' data-i="'+i+'"':"")+'><div class="l">'+l+'</div><div class="t"><i style="width:'+Math.max(w*100,.5)+'%;background:'+c+'"></i></div><div class="v">'+v+'</div></div>'}
-var COLS=[["fac","Fac No"],["branch","Branch"],["name","Name"],["reg","Reg No"],["omni","Omni Cust No"],["mkt","Mkt Officer"],["desc","Description"],["st","Status"],["nd",LBL_ND],["pd",LBL_PD],["due","Due Day"],["stage","Stage"],["b","Bucket"],["nos","No Of O/S"],["gr","Gross Rental"],["fa","Fac Amount"],["rent","Rental Arrears"],["tot","Total Arrears"],["port","Portfolio"],["adv","Advance"],["grant","Grant Date"],["lpd","Last Paid"],["lpa","Last Paid Amt"],["tel","Tel"],["addr","Address"]];
+var COLS=[["fac","Fac No"],["branch","Branch"],["name","Name"],["reg","Reg No"],["omni","Omni Cust No"],["mkt","Mkt Officer"],["desc","Description"],["eq","Equipment Desc"],["st","Status"],["nd",LBL_ND],["pd",LBL_PD],["due","Due Day"],["stage","Stage"],["b","Bucket"],["nos","No Of O/S"],["gr","Gross Rental"],["fa","Fac Amount"],["rent","Rental Arrears"],["tot","Total Arrears"],["port","Portfolio"],["adv","Advance"],["grant","Grant Date"],["lpd","Last Paid"],["lpa","Last Paid Amt"],["tel","Tel"],["addr","Address"]];
 var LPA_I=27,LPD_I=28,LPDBG={a:"",d:""}; /* AB = Last Paid Amount, AC = Last Paid Date */
-var NDBG={col:"?",n:0},GRDBG={col:"?",hdr:""},ADBG={ad:"",om:""};
+var EQDBG={col:""},NDBG={col:"?",n:0},GRDBG={col:"?",hdr:""},ADBG={ad:"",om:""};
 function colL(i){var t="";i=+i;while(i>=0){t=String.fromCharCode(65+i%26)+t;i=Math.floor(i/26)-1}return t}
 function mrent(r){return +r.gr>0?+r.gr:0}
 function mrentTxt(r){var m=mrent(r);return m>0?fmt(m):"-"}
@@ -1118,16 +1124,16 @@ function setDone(f,v){if(v)done[f]=1;else delete done[f];try{localStorage.setIte
    EXCEL EXPORT
    ============================================================ */
 function dl(rows,name){var ws=XLSX.utils.json_to_sheet(rows),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Report");XLSX.writeFile(wb,name+".xlsx")}
-$("e1").onclick=function(){dl(CUR.map(function(r){return{"Fac No":r.fac,Branch:r.branch,Name:r.name,"Reg No":r.reg,Town:r.town,"Mkt Officer":r.mkt,Description:r.desc,Status:r.st||"","Follow Up":r.fu,"Introducer By":r.ib||"",[TXT_ND]:r.nd,[TXT_PD]:r.pd,Stage:r.stage,Bucket:BK[r.b][0],"No Of O/S":r.nos,"Gross Rental":mrent(r),"Rental Arrears":r.rent,"Total Arrears":r.tot,Portfolio:r.port,Advance:r.adv,"Fac Age":r.last12?"Last 12 Months":"After 12 Months","1st Rental":r.r1?"Yes":"","Null Payment":r.np?"Yes":"","Last Paid Amt":r.lpa,"Fac Amount":r.fa||"","PNPL":pn(r)?"Yes":"",Done:done[r.fac]?"Yes":"","Grant Date":r.grant,"Last Paid":r.lpd,Tel:r.tel,"Omni Cust No":r.omni,Address:r.addr}}),({PN:"PNPL_List",R1:"1st_Rental_List",NP:"Null_Payment_List"}[$("fg").value]||"Arrears_Filtered"))};
+$("e1").onclick=function(){dl(CUR.map(function(r){return{"Fac No":r.fac,Branch:r.branch,Name:r.name,"Reg No":r.reg,Town:r.town,"Mkt Officer":r.mkt,Description:r.desc,"Equipment Description":r.eq||"",Status:r.st||"","Follow Up":r.fu,"Introducer By":r.ib||"",[TXT_ND]:r.nd,[TXT_PD]:r.pd,Stage:r.stage,Bucket:BK[r.b][0],"No Of O/S":r.nos,"Gross Rental":mrent(r),"Rental Arrears":r.rent,"Total Arrears":r.tot,Portfolio:r.port,Advance:r.adv,"Fac Age":r.last12?"Last 12 Months":"After 12 Months","1st Rental":r.r1?"Yes":"","Null Payment":r.np?"Yes":"","Last Paid Amt":r.lpa,"Fac Amount":r.fa||"","PNPL":pn(r)?"Yes":"",Done:done[r.fac]?"Yes":"","Grant Date":r.grant,"Last Paid":r.lpd,Tel:r.tel,"Omni Cust No":r.omni,Address:r.addr}}),({PN:"PNPL_List",R1:"1st_Rental_List",NP:"Null_Payment_List"}[$("fg").value]||"Arrears_Filtered"))};
 $("e2").onclick=function(){dl(OS.map(function(o){return{"Mkt Officer":o.Officer,Customers:o.n,"Rental Arrears":o.r,"Total Arrears":o.t,Portfolio:o.p,"Stage 1":o.s1,"Stage 2":o.s2,"Stage 3":o.s3,PNPL:o.pn,Done:o.d}}),"MktOfficer_Summary")};
 $("e3").onclick=function(){dl(BS.map(function(x,i){return{Bucket:BK[i][0],Customers:x.length,"Rental Arrears":sum(x,"rent"),"Total Arrears":sum(x,"tot"),Portfolio:sum(x,"port")}}),"Bucket_Summary")};
 
 /* ============================================================
    FILTER EVENTS
    ============================================================ */
-["mk","mks","br","ds","sts","ib","st","vt","fg","dn","p1","p2","q"].forEach(function(i){$(i).oninput=function(){page=0;draw()}});
+["mk","mks","br","ds","eqs","sts","ib","st","vt","fg","dn","p1","p2","q"].forEach(function(i){$(i).oninput=function(){page=0;draw()}});
 $("qx").onclick=function(){$("q").value="";page=0;draw();$("q").focus()};
-$("rs").onclick=function(){["mk","mks","br","ds","sts","ib","st","vt","fg","dn","q"].forEach(function(i){$(i).value=""});$("p1").value=91;$("p2").value=91+dim(new Date());bkSel={};page=0;draw()};
+$("rs").onclick=function(){["mk","mks","br","ds","eqs","sts","ib","st","vt","fg","dn","q"].forEach(function(i){$(i).value=""});$("p1").value=91;$("p2").value=91+dim(new Date());bkSel={};page=0;draw()};
 function tg(e){var c=e.target.closest("[data-i]");if(c){var i=c.dataset.i;if(!bkOk(i))return;if(bkSel[i])delete bkSel[i];else bkSel[i]=1;page=0;draw()}}
 $("bk").onclick=tg;$("c2").onclick=tg;
 $("tb").onclick=function(e){var t=e.target;if(t.dataset.f){setDone(t.dataset.f,t.checked);draw();return}if(t.tagName=="TH"&&t.dataset.k){if(sortK==t.dataset.k)sortD*=-1;else{sortK=t.dataset.k;sortD=-1}draw()}};
@@ -1210,8 +1216,9 @@ function destRows(g,h,c,pm,LEND,LMETA){
       sc=pickCol(c,[/^status$/,/repossess/,/^(fac(ility)?\s*)?(status|state)$/]),
       mo=pickCol(c,[/^(mkt|marketing)\s*officer/]),
       adc=pickCol(c,[/^(customer|cust|custom)\s*address/,/^address$/,/address/],/e-?mail|web|branch/),
-      omc=pickCol(c,[/omni.*(cust|customer).*(no|num|number|id|code)/,/omni/]);
-  ADBG.ad=ADBG.ad||adc||"";ADBG.om=ADBG.om||omc||"";
+      omc=pickCol(c,[/omni.*(cust|customer).*(no|num|number|id|code)/,/omni/]),
+      eqc=pickCol(c,[/^equipment\s*desc/,/equipment.*desc/,/^equipment/]),eqi=eqc!=null?c[eqc]:52; /* Equipment Description = Destinity column BA (index 52) */
+  EQDBG.col=EQDBG.col||(colL(eqi)+" ("+(nm((g[h]||[])[eqi])||"no header")+")");ADBG.ad=ADBG.ad||adc||"";ADBG.om=ADBG.om||omc||"";
   LMETA.gc=LMETA.gc||gc;LMETA.ac=LMETA.ac||ac;LMETA.sc=LMETA.sc||sc;
   /* Status = column AK (index 36). If AK header is not "status" but a column named Status exists, that one is used */
   var akH=nm((g[h]||[])[36]),sci=/status/i.test(akH)?36:(sc!=null?c[sc]:(akH?36:-1));
@@ -1225,12 +1232,12 @@ function destRows(g,h,c,pm,LEND,LMETA){
     var f=nm(r[c["Fac No"]]);if(!f)return;
     var pv=+r[c["Portfolio"]]||0,fo=nm(r[c["Follow Up Officer"]]),bn=nm(r[c["Branch"]]),ds0=nm(r[c["Description"]]);
     var stx=sci>=0?nm(r[sci]):"";
-    pm[f]={o:fo,d:ds0,b:bn,p:pv,a:+r[c["Advance"]]||0,ad:adc?nm(r[c[adc]]):"",om:omc?nm(r[c[omc]]):"",st:stx,
+    pm[f]={eq:nm(r[eqi]),o:fo,d:ds0,b:bn,p:pv,a:+r[c["Advance"]]||0,ad:adc?nm(r[c[adc]]):"",om:omc?nm(r[c[omc]]):"",st:stx,
       nm:nc?nm(r[c[nc]]):"",tl:tlc?nm(r[c[tlc]]):"",dy:dyc?(+r[c[dyc]]||0):0,ib:nm(r[ibi]).toUpperCase(),nd:(function(){var v=r[ndi];if(v==null||v==="")return null;v=+String(v).replace(/,/g,"");if(isNaN(v))return null;NDBG.n++;return Math.round(v)})(),nr:nrc?(r[c[nrc]]===""||r[c[nrc]]==null?null:(+r[c[nrc]]||0)):null,ta:tac?(+r[c[tac]]||0):0,ra:rac?(+r[c[rac]]||0):0,gv:gc?toIso(r[c[gc]]):""};
     var gv=gc?toIso(r[c[gc]]):"";
     if(!gc){var fm=/^[A-Za-z]{2}(\d{2})(\d{2})/.exec(f);if(fm&&+fm[2]>=1&&+fm[2]<=12)gv="20"+fm[1]+"-"+fm[2]+"-01"}
     var av=ac?(+r[c[ac]]||0):pv,tx=stx;
-    LEND[f]={n:(nc?nm(r[c[nc]]):""),f:f,m:onm(fo||(mo?nm(r[c[mo]]):"")),b:bn,d:ds0,g:gv,a:av,p:pv,t:tx,s:(tx?stCat(tx)!="R":pv<=0)?1:0}
+    LEND[f]={e:nm(r[eqi]),n:(nc?nm(r[c[nc]]):""),f:f,m:onm(fo||(mo?nm(r[c[mo]]):"")),b:bn,d:ds0,g:gv,a:av,p:pv,t:tx,s:(tx?stCat(tx)!="R":pv<=0)?1:0}
   })
 }
 function saveLending(arr,meta){
@@ -1456,6 +1463,7 @@ function runUpload(meOnly){
         r.nr=(p.nr!=null?p.nr:null);if(p.gv)r.grant=p.gv; /* Grant Date = Destinity Running Date (col J) */r.ib=p.ib||"";r.ad=r.days;if(p.nd!=null)r.days=p.nd>0?p.nd+1:p.nd; /* NDIA (Destinity col BG) is as of previous day -> +1 */
         r.adv=p.a;
         r.desc=p.d;
+        r.eq=p.eq||"";
         r.st=p.st||"";
         r.addr=p.ad||"";
         r.omni=p.om||"";
@@ -1507,7 +1515,7 @@ function runUpload(meOnly){
         var isEnd=!!at&&new Date(at.getTime()+864e5).getUTCDate()==1;
         cput(o2).then(function(s){return(isEnd?saveMonthEnd(sk,o2,sm):Promise.resolve("skip")).then(function(s3){return[s,s3]})}).then(function(res){return lendP.then(function(lr){res.push(lr);return res})}).then(function(res){
           var s=res[0],s3=res[1],lr=res[2];
-          var msg="<b>"+rows.length+"</b> facilities loaded from <b>"+all.length+"</b> files.";msg+=ADBG.om||ADBG.ad?'<br><span style="color:var(--s1)">Destinity: Omni Cust No ← <b>'+esc(ADBG.om||"not found")+"</b>, Address ← <b>"+esc(ADBG.ad||"not found")+"</b></span>":'<br><span class="mu">Destinity: Omni Cust No / Address columns not found.</span>';if(nT)msg+='<br><span style="color:var(--s1)">Today report'+(TDATE?' (as at '+TDATE+')':'')+': <b>'+TDM+'</b> of '+nT+' facilities matched &ndash; Fac Amount (R), No Of O/S (U), Total Arrears (Y), Last Paid Amount (AB), Last Paid Date (AC)</span>';msg+='<br><span style="color:var(--s1)">Last Paid Amount ← col <b>AB</b> ('+esc(LPDBG.a)+'), Last Paid Date ← col <b>AC</b> ('+esc(LPDBG.d)+')</span>';msg+=NDBG.n?'<br><span style="color:var(--s1)">Stage / Bucket ← <b>Day in Arrears (NDIA)</b> (Destinity column <b>'+esc(NDBG.col)+'</b>) – '+NDBG.n+' facilities.</span>':'<br><span style="color:var(--s3)">NDIA NOT found in Destinity column '+esc(NDBG.col)+' – old Arrears Days used.</span>';var dn0=rows.filter(function(r){return +r.due>0}).length;msg+=dn0?'<br><span style="color:var(--s1)">Due Day read from Branch Wise RentalArrears - '+dn0+' facilities have a value.</span>':'<br><span style="color:var(--s3)">Due column NOT found in Branch Wise RentalArrears file.</span>';var gn=rows.filter(function(r){return +r.gr>0}).length;msg+=gn?'<br><span style="color:var(--s1)">Gross Rental read from column <b>'+GRDBG.col+'</b> ('+esc(GRDBG.hdr||"no header")+") – "+gn+" facilities have a value.</span>":'<br><span style="color:var(--s3)">Gross Rental NOT found – column <b>'+GRDBG.col+"</b> (\""+esc(GRDBG.hdr||"no header")+"\") is empty.</span>";
+          var msg="<b>"+rows.length+"</b> facilities loaded from <b>"+all.length+"</b> files.";msg+=ADBG.om||ADBG.ad?'<br><span style="color:var(--s1)">Destinity: Omni Cust No ← <b>'+esc(ADBG.om||"not found")+"</b>, Address ← <b>"+esc(ADBG.ad||"not found")+"</b></span>":'<br><span class="mu">Destinity: Omni Cust No / Address columns not found.</span>';if(nT)msg+='<br><span style="color:var(--s1)">Today report'+(TDATE?' (as at '+TDATE+')':'')+': <b>'+TDM+'</b> of '+nT+' facilities matched &ndash; Fac Amount (R), No Of O/S (U), Total Arrears (Y), Last Paid Amount (AB), Last Paid Date (AC)</span>';msg+='<br><span style="color:var(--s1)">Equipment Description ← Destinity column <b>'+esc(EQDBG.col||"not found")+'</b></span>';msg+='<br><span style="color:var(--s1)">Last Paid Amount ← col <b>AB</b> ('+esc(LPDBG.a)+'), Last Paid Date ← col <b>AC</b> ('+esc(LPDBG.d)+')</span>';msg+=NDBG.n?'<br><span style="color:var(--s1)">Stage / Bucket ← <b>Day in Arrears (NDIA)</b> (Destinity column <b>'+esc(NDBG.col)+'</b>) – '+NDBG.n+' facilities.</span>':'<br><span style="color:var(--s3)">NDIA NOT found in Destinity column '+esc(NDBG.col)+' – old Arrears Days used.</span>';var dn0=rows.filter(function(r){return +r.due>0}).length;msg+=dn0?'<br><span style="color:var(--s1)">Due Day read from Branch Wise RentalArrears - '+dn0+' facilities have a value.</span>':'<br><span style="color:var(--s3)">Due column NOT found in Branch Wise RentalArrears file.</span>';var gn=rows.filter(function(r){return +r.gr>0}).length;msg+=gn?'<br><span style="color:var(--s1)">Gross Rental read from column <b>'+GRDBG.col+'</b> ('+esc(GRDBG.hdr||"no header")+") – "+gn+" facilities have a value.</span>":'<br><span style="color:var(--s3)">Gross Rental NOT found – column <b>'+GRDBG.col+"</b> (\""+esc(GRDBG.hdr||"no header")+"\") is empty.</span>";
           if(s=="off")msg+='<br><span class="mu">Online storage not set up (saved on this device only).</span>';
           else if(s=="ok")msg+='<br><span style="color:var(--s1)">Saved ONLINE – everyone will see this data.</span>';
           else msg+='<br><span style="color:var(--s3)">Online save '+s+' – check storage setup.</span>';
@@ -1549,7 +1557,7 @@ function saveMonthEnd(sk,o,sm){
 }
 function dlab(k){var d=new Date(k+"T00:00:00Z");return isNaN(d)?k:d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric",timeZone:"UTC"})}
 function f2(x){return Number(x||0).toFixed(2)+"%"}
-function cmpPrep(rows){return rows.filter(function(r){return r&&!isNewGrant(r)}).map(function(r){var d=Math.round(dayOf(r));return Object.assign({},r,{nd:Math.round(+r.days||0),days:d,stage:stage(d),b:bidx(d),mkt:onm(r.mkt)||"(none)",branch:r.branch||"(none)",desc:r.desc||"(none)",tot:+r.tot||0,rent:+r.rent||0,port:+r.port||0,adv:+r.adv||0})})}
+function cmpPrep(rows){return rows.filter(function(r){return r&&!isNewGrant(r)}).map(function(r){var d=Math.round(dayOf(r));return Object.assign({},r,{nd:Math.round(+r.days||0),days:d,stage:stage(d),b:bidx(d),mkt:onm(r.mkt)||"(none)",branch:r.branch||"(none)",desc:r.desc||"(none)",eq:r.eq||"(none)",tot:+r.tot||0,rent:+r.rent||0,port:+r.port||0,adv:+r.adv||0})})}
 function agg(a){
   var t={n:a.length,tot:sum(a,"tot"),rent:sum(a,"rent"),port:sum(a,"port")};
   [1,2,3].forEach(function(s){var x=a.filter(function(r){return r.stage==s});t["n"+s]=x.length;t["t"+s]=sum(x,"tot");t["p"+s]=sum(x,"port")});
@@ -1570,7 +1578,7 @@ window.addEventListener("hashchange",function(){if(location.hash=="#compare")cmp
 var BMK=[["0 Bucket",0,0],["1 to 30",1,30],["31 to 60",31,60],["61 to 90",61,90],["91 to 120",91,120],["121 to 150",121,150],["151 to 180",151,180],["181 & Above",181,1e9]];
 function bmIdx(d){for(var i=0;i<BMK.length;i++)if(d>=BMK[i][1]&&d<=BMK[i][2])return i;return BMK.length-1}
 /* Bucket Movement keeps ALL facilities (incl. this month's grants) so counts match the Excel pivot; new grants show as "New" */
-function bmPrep(rows){return rows.filter(function(r){return !!r}).map(function(r){var d=Math.round(dayOf(r));return Object.assign({},r,{nd:Math.round(+r.days||0),days:d,stage:stage(d),b:bmIdx(d),mkt:onm(r.mkt)||"(none)",branch:r.branch||"(none)",desc:r.desc||"(none)",tot:+r.tot||0,rent:+r.rent||0,port:+r.port||0,adv:+r.adv||0})})}
+function bmPrep(rows){return rows.filter(function(r){return !!r}).map(function(r){var d=Math.round(dayOf(r));return Object.assign({},r,{nd:Math.round(+r.days||0),days:d,stage:stage(d),b:bmIdx(d),mkt:onm(r.mkt)||"(none)",branch:r.branch||"(none)",desc:r.desc||"(none)",eq:r.eq||"(none)",tot:+r.tot||0,rent:+r.rent||0,port:+r.port||0,adv:+r.adv||0})})}
 var BMSNAP={};
 function bmSnap(k){
   if(BMSNAP[k])return Promise.resolve(BMSNAP[k]);
@@ -1609,16 +1617,16 @@ function lmLoad(){
     if(!r[0]){$("lmbody").innerHTML='<div class="card" style="color:var(--s3)"><b>Month-end snapshot '+dlab(k)+' not found in the database.</b> Upload that month-end report again.</div>';return}
     LMS={key:k,pk:pk,rows:r[0],prev:r[1]};LMSEL={t:"all"};LMPG=0;
     var both=r[0].concat(r[1]||[]),keep=function(id,f){var v=$(id).value,x=Array.from(new Set(both.map(function(o){return o[f]}))).sort();$(id).innerHTML='<option value="">All</option>'+x.map(function(y){return'<option>'+esc(y)+'</option>'}).join("");if(x.indexOf(v)>=0)$(id).value=v};
-    keep("lmBr","branch");keep("lmOf","mkt");keep("lmDe","desc");
+    keep("lmBr","branch");keep("lmOf","mkt");keep("lmDe","desc");keep("lmEq","eq");
     var mv=$("lmMo").value,ms=Array.from(new Set(both.map(function(o){return duGrant(o).slice(0,7)}).filter(Boolean))).sort().reverse();
     $("lmMo").innerHTML='<option value="">All</option>'+ms.map(function(m){return'<option value="'+m+'">'+mlab(m)+'</option>'}).join("");if(ms.indexOf(mv)>=0)$("lmMo").value=mv;
     lmRender()
   }).catch(function(e){$("lmbody").innerHTML='<div class="card" style="color:var(--s3)"><b>Error:</b> '+esc(String(e&&e.message||e))+'</div>'})
 }
 function lmFilt(a){
-  var br=$("lmBr").value,of=$("lmOf").value,de=$("lmDe").value,gd=$("lmGd").value,mo=$("lmMo").value,ref=new Date((LMS.key||"")+"T00:00:00Z");
+  var br=$("lmBr").value,of=$("lmOf").value,de=$("lmDe").value,eqf=$("lmEq").value,gd=$("lmGd").value,mo=$("lmMo").value,ref=new Date((LMS.key||"")+"T00:00:00Z");
   return(a||[]).filter(function(r){
-    if(br&&r.branch!=br)return false;if(of&&r.mkt!=of)return false;if(de&&r.desc!=de)return false;
+    if(br&&r.branch!=br)return false;if(of&&r.mkt!=of)return false;if(de&&r.desc!=de)return false;if(eqf&&(r.eq||"(none)")!=eqf)return false;
     var g=duGrant(r);if(mo&&g.slice(0,7)!=mo)return false;
     if(gd){if(!g)return false;var gm=(ref-new Date(g+"T00:00:00Z"))/864e5/30.44;if(gd=="A"){if(gm<=12)return false}else if(gm>+gd)return false}
     return true})
@@ -1630,7 +1638,7 @@ function lmRender(){
   var h='<div class="kpis"><div class="kpi"><span>Month end</span><b>'+dlab(LMS.key)+'</b></div><div class="kpi"><span>Facilities</span><b>'+fmt(tc)+'</b></div><div class="kpi"><span>Total Arrears</span><b>'+fmt(ta)+'</b></div><div class="kpi"><span>Portfolio</span><b>'+fmt(tp)+'</b></div><div class="kpi"><span>91+ days facilities</span><b>'+fmt(n91)+'</b></div></div>';
   var MP={},MC={};(prv||[]).forEach(function(r){MP[r.fac]=r});cur.forEach(function(r){MC[r.fac]=r});
   LMALL=Object.keys(Object.assign({},MP,MC)).map(function(f){var p=MP[f],c=MC[f],z=c||p;
-    return{fac:f,name:z.name,branch:z.branch,mkt:z.mkt,desc:z.desc,grant:duGrant(z),tel:z.tel||"",aB:p?p.b:-1,bB:c?c.b:-1,dA:p?p.days:null,dB:c?c.days:null,tA:p?p.tot:0,tB:c?c.tot:0,
+    return{fac:f,name:z.name,branch:z.branch,mkt:z.mkt,desc:z.desc,eq:z.eq||"(none)",grant:duGrant(z),tel:z.tel||"",aB:p?p.b:-1,bB:c?c.b:-1,dA:p?p.days:null,dB:c?c.days:null,tA:p?p.tot:0,tB:c?c.tot:0,
       t:!prv?"all":!p?"n":!c?"c":c.b==p.b?"s":c.b>p.b?"w":"i"}});
   if(!prv){
     h+='<div class="card mu" style="margin-top:12px">No earlier month-end report is saved, so there is no bucket movement to show for '+dlab(LMS.key)+'. Upload the previous month end as well (Upload &rarr; Month-end report). The customer list below shows this month end.</div>'
@@ -1683,7 +1691,7 @@ $("lmbody").addEventListener("click",function(e){
   if(t.id=="lmPv"){LMPG--;lmList();return}
   if(t.id=="lmNx"){LMPG++;lmList();return}
 });
-$("lmSel").onchange=lmLoad;["lmBr","lmOf","lmDe","lmGd","lmMo"].forEach(function(i){$(i).onchange=lmRender});
+$("lmSel").onchange=lmLoad;["lmBr","lmOf","lmDe","lmEq","lmGd","lmMo"].forEach(function(i){$(i).onchange=lmRender});
 $("lmXl").onclick=lmExcel;
 var BA=[],BB=[],BCUR=null,BMSEL={t:"w"},BMGRP=null,BMPG=0,BMGB="mkt",BMLIST=[];
 function bmShow(){$("bm").classList.add("on");document.body.style.overflow="hidden";bmInit()}
@@ -1715,16 +1723,16 @@ function bmRun(){
     if(!sa){$("bmbody").innerHTML='<div class="card" style="color:var(--s3)"><b>Month-end snapshot not found in the database.</b> Please upload the month-end report first.</div>';return}
     BA=sa;BB=BCUR.rows;
     var all=BA.concat(BB),keep=function(id,k){var v=$(id).value,x=Array.from(new Set(all.map(function(r){return r[k]}))).sort();$(id).innerHTML='<option value="">All</option>'+x.map(function(y){return'<option>'+esc(y)+'</option>'}).join("");if(x.indexOf(v)>=0)$(id).value=v};
-    keep("bmBr","branch");keep("bmOf","mkt");keep("bmDe","desc");
+    keep("bmBr","branch");keep("bmOf","mkt");keep("bmDe","desc");keep("bmEq","eq");
     var mv=$("bmMo").value,ms=Array.from(new Set(all.map(function(r){return duGrant(r).slice(0,7)}).filter(Boolean))).sort().reverse();
     $("bmMo").innerHTML='<option value="">All</option>'+ms.map(function(m){return'<option value="'+m+'">'+mlab(m)+'</option>'}).join("");if(ms.indexOf(mv)>=0)$("bmMo").value=mv;
     BMGRP=null;BMPG=0;bmRender()
   }).catch(function(e){$("bmbody").innerHTML='<div class="card" style="color:var(--s3)"><b>Error:</b> '+esc(String(e&&e.message||e))+'</div>'})
 }
 function bmFilt(rows){
-  var br=$("bmBr").value,of=$("bmOf").value,de=$("bmDe").value,gd=$("bmGd").value,mo=$("bmMo").value,ref=new Date((BCUR.key||"")+"T00:00:00Z");
+  var br=$("bmBr").value,of=$("bmOf").value,de=$("bmDe").value,eqf=$("bmEq").value,gd=$("bmGd").value,mo=$("bmMo").value,ref=new Date((BCUR.key||"")+"T00:00:00Z");
   return rows.filter(function(r){
-    if(!mSel(br,r.branch))return false;if(!mSel(of,r.mkt))return false;if(!mSel(de,r.desc))return false;
+    if(!mSel(br,r.branch))return false;if(!mSel(of,r.mkt))return false;if(!mSel(de,r.desc))return false;if(!mSel($("bmEq").value,r.eq||"(none)"))return false;
     var g=duGrant(r);if(!mSel(mo,g.slice(0,7)))return false;
     if(gd){if(!g)return false;var gm=(ref-new Date(g+"T00:00:00Z"))/864e5/30.44;if(gd=="A"){if(gm<=12)return false}else if(gm>+gd)return false}
     return true})
@@ -1741,7 +1749,7 @@ function bmRender(){
   setTimeout(medSync,0);
   var a=bmFilt(BA),b=bmFilt(BB),MA={},MB={};a.forEach(function(r){MA[r.fac]=r});b.forEach(function(r){MB[r.fac]=r});
   var L=Object.keys(Object.assign({},MA,MB)).map(function(f){
-    var x=MA[f],y=MB[f],z=y||x,o={fac:f,name:z.name,mkt:z.mkt,branch:z.branch,desc:z.desc,grant:duGrant(z),gm:duGrant(z).slice(0,7)||"(none)",tel:z.tel,
+    var x=MA[f],y=MB[f],z=y||x,o={fac:f,name:z.name,mkt:z.mkt,branch:z.branch,desc:z.desc,eq:z.eq||"(none)",grant:duGrant(z),gm:duGrant(z).slice(0,7)||"(none)",tel:z.tel,
       aB:x?x.b:-1,bB:y?y.b:-1,dA:x?x.days:null,dB:y?y.days:null,tA:x?x.tot:0,tB:y?y.tot:0,pA:x?x.port:0,pB:y?y.port:0,rA:x?x.rent:0,rB:y?y.rent:0};
     var lp=String((y||x).lpd||"").slice(0,10),mE=$("bmA").value;o.lpd=lp;o.lpa=+(y||x).lpa||0;o.paid=!!(y&&lp&&lp>mE&&lp<=BCUR.key);o.st=(x&&y)?(y.b-x.b):0;o.dd=(x&&y)?(y.days-x.days):0;
     o.t=!x?"n":!y?"c":y.b==x.b?"s":y.b>x.b?"w":"i";return o});
@@ -1780,7 +1788,7 @@ function bmRender(){
   mx+='<tr><th style="text-align:left">New (not in month-end)</th>'+NW.map(function(v,j){return'<td class="n" data-a="-1" data-b="'+j+'" style="cursor:pointer">'+nz(v)+'</td>'}).join("")+'<td></td><td class="n"><b>'+fmt(nNew)+'</b></td></tr>';
   mx+='<tr class="gt"><td style="text-align:left">Total now</td>'+cB.map(function(v){return'<td class="n"><b>'+fmt(v)+'</b></td>'}).join("")+'<td class="n">'+fmt(nCl)+'</td><td class="n">'+fmt(tB)+'</td></tr></table></div><div class="mu" style="margin-top:6px">Yellow = Not Move &bull; Red = ADD (went to a higher bucket) &bull; Green = Remove (came to a lower bucket / 0). Click a cell to see those customers.</div></div>';
   h+=rc+mx+ph;
-  var gl={mkt:"Mkt Officer",desc:"Description",branch:"Branch",grant:"Grant Month"};
+  var gl={mkt:"Mkt Officer",desc:"Description",eq:"Equipment Description",branch:"Branch",grant:"Grant Month"};
   h+='<div class="card"><div class="f" style="margin-bottom:8px"><h3 style="margin:0 10px 0 0;align-self:center">Summary by</h3><select id="bmGB">'+Object.keys(gl).map(function(k){return'<option value="'+k+'"'+(k==BMGB?" selected":"")+'>'+gl[k]+'</option>'}).join("")+'</select><button id="bmGbx" style="margin-left:8px">&#11015; Excel</button></div><div class="tw bmg" style="max-height:360px"><table><tr><th>'+gl[BMGB]+'<th class="n">At month-end<th class="n">Same<th class="n">Worsened<th class="n">Improved<th class="n">0 \u2192 1-29<th class="n">1-29 \u2192 0<th class="n">Paid this month<th class="n">Not paid<th class="n">New<th class="n">Closed<th class="n">Worse %</tr>';
   window.BMGR=[];var G={};L.forEach(function(o){var k=BMGB=="grant"?(o.grant||"").slice(0,7)||"(none)":o[BMGB];(G[k]=G[k]||[]).push(o)});
   var key=BMGB=="grant"?"gm":BMGB;
@@ -1806,7 +1814,7 @@ $("bmbody").addEventListener("click",function(e){
   if(pm){var rr=pm.getAttribute("data-r");BMSEL=rr===null?{t:pm.getAttribute("data-m")}:{r:+rr,t:pm.getAttribute("data-m")};BMPG=0;bmRender();var lc=$("bmbody").querySelectorAll(".card");lc[lc.length-1].scrollIntoView({behavior:"smooth"});return}
   if(t.id=="bmSx"){bmSumXl();return}
   if(t.id=="bmLx"){$("bmXl").onclick();return}
-  if(t.id=="bmGbx"){var gl0={mkt:"Mkt Officer",desc:"Description",branch:"Branch",grant:"Grant Month"};dl((window.BMGR||[]).map(function(g){var r={};r[gl0[BMGB]]=g.k;r["At month-end"]=g.n;r["Same"]=g.s;r["Worsened"]=g.w;r["Improved"]=g.i;r["0 to 1-29"]=g.z;r["1-29 to 0"]=g.y;r["Paid this month"]=g.pd;r["Not paid"]=g.np;r["New"]=g.nw;r["Closed"]=g.c;r["Worse %"]=+g.p.toFixed(1);return r}),"Bucket_Movement_Summary_by_"+BMGB);return}
+  if(t.id=="bmGbx"){var gl0={mkt:"Mkt Officer",desc:"Description",eq:"Equipment Description",branch:"Branch",grant:"Grant Month"};dl((window.BMGR||[]).map(function(g){var r={};r[gl0[BMGB]]=g.k;r["At month-end"]=g.n;r["Same"]=g.s;r["Worsened"]=g.w;r["Improved"]=g.i;r["0 to 1-29"]=g.z;r["1-29 to 0"]=g.y;r["Paid this month"]=g.pd;r["Not paid"]=g.np;r["New"]=g.nw;r["Closed"]=g.c;r["Worse %"]=+g.p.toFixed(1);return r}),"Bucket_Movement_Summary_by_"+BMGB);return}
   var c=t.closest("[data-bt]"),x=t.closest("td[data-a]"),g=t.closest("tr[data-gk]");
   if(c){BMSEL={t:c.getAttribute("data-bt")};BMPG=0;bmRender();return}
   if(x){BMSEL={a:+x.getAttribute("data-a"),b:+x.getAttribute("data-b")};BMPG=0;bmRender();return}
@@ -1817,10 +1825,10 @@ $("bmbody").addEventListener("click",function(e){
 });
 $("bmbody").addEventListener("change",function(e){if(e.target.id=="bmGB"){BMGB=e.target.value;BMGRP=null;bmRender()}});
 $("bmA").onchange=bmRun;$("bmGo").onclick=function(){SNAP={};BMSNAP={};bmInit()};
-$("bmPd").onchange=$("bmBr").onchange=$("bmOf").onchange=$("bmDe").onchange=$("bmGd").onchange=$("bmMo").onchange=function(){BMGRP=null;BMPG=0;bmRender()};
+$("bmPd").onchange=$("bmBr").onchange=$("bmOf").onchange=$("bmDe").onchange=$("bmEq").onchange=$("bmGd").onchange=$("bmMo").onchange=function(){BMGRP=null;BMPG=0;bmRender()};
 $("bmXl").onclick=function(){
   var P=BMLIST.filter(bmPick);if(!P.length)return;
-  dl(P.map(function(o){return{"Fac No":o.fac,Name:o.name,"Mkt Officer":o.mkt,Branch:o.branch,Description:o.desc,"Grant Date":o.grant,"Month-end Bucket":o.aB>=0?BMK[o.aB][0]:"",["Month-end "+(MED?TXT_PD:TXT_ND)]:o.dA,"Bucket Now":o.bB>=0?BMK[o.bB][0]:"",[(MED?TXT_PD:TXT_ND)+" Now"]:o.dB,Movement:({s:"Same",w:"Worsened",i:"Improved",n:"New",c:"Closed"})[o.t],"Buckets Moved":o.st,"Days Change":o.dd,"Last Paid Date":o.lpd,"Last Paid Amount":o.lpa,"Paid This Month":o.bB<0?"":o.paid?"Yes":"No","Arrears Change":(o.aB>=0&&o.bB>=0)?o.tB-o.tA:"","Total Arrears (Month-end)":o.tA,"Total Arrears (Now)":o.tB,"Rental Arrears (Now)":o.rB,Portfolio:o.pB||o.pA,Tel:o.tel}}),"Bucket_Movement")
+  dl(P.map(function(o){return{"Fac No":o.fac,Name:o.name,"Mkt Officer":o.mkt,Branch:o.branch,Description:o.desc,"Equipment Description":o.eq,"Grant Date":o.grant,"Month-end Bucket":o.aB>=0?BMK[o.aB][0]:"",["Month-end "+(MED?TXT_PD:TXT_ND)]:o.dA,"Bucket Now":o.bB>=0?BMK[o.bB][0]:"",[(MED?TXT_PD:TXT_ND)+" Now"]:o.dB,Movement:({s:"Same",w:"Worsened",i:"Improved",n:"New",c:"Closed"})[o.t],"Buckets Moved":o.st,"Days Change":o.dd,"Last Paid Date":o.lpd,"Last Paid Amount":o.lpa,"Paid This Month":o.bB<0?"":o.paid?"Yes":"No","Arrears Change":(o.aB>=0&&o.bB>=0)?o.tB-o.tA:"","Total Arrears (Month-end)":o.tA,"Total Arrears (Now)":o.tB,"Rental Arrears (Now)":o.rB,Portfolio:o.pB||o.pA,Tel:o.tel}}),"Bucket_Movement")
 };
 if(location.hash=="#bm")bmShow();if(location.hash=="#lme")lmShow();
 /* ===== Due page: facilities whose Due day = selected date's day of month ===== */
@@ -1898,7 +1906,7 @@ function cmpInit(){
   $("cbody").innerHTML='<div class="card mu">Loading...</div>';
   Promise.all([sget("snapmeta"),sget("arrears"),sget("lending")]).then(function(r){
     var lj=r[2];LEND=null;LENDM={};
-    if(lj&&lj.rows){var la0=Array.isArray(lj.rows)?lj.rows:Object.keys(lj.rows).map(function(k){return lj.rows[k]});LENDM=lj.meta||{};LEND=la0.filter(Boolean).map(function(x){return{fac:x.f,mkt:onm(x.m)||"(none)",branch:x.b||"(none)",desc:x.d||"(none)",grant:x.g||"",name:x.n||"",amt:+x.a||0,port:+x.p||0,set:x.s?1:0,st:x.t||"",cat:x.t?stCat(x.t):(x.s?"S":"R")}})}
+    if(lj&&lj.rows){var la0=Array.isArray(lj.rows)?lj.rows:Object.keys(lj.rows).map(function(k){return lj.rows[k]});LENDM=lj.meta||{};LEND=la0.filter(Boolean).map(function(x){return{fac:x.f,mkt:onm(x.m)||"(none)",branch:x.b||"(none)",desc:x.d||"(none)",eq:x.e||"(none)",grant:x.g||"",name:x.n||"",amt:+x.a||0,port:+x.p||0,set:x.s?1:0,st:x.t||"",cat:x.t?stCat(x.t):(x.s?"S":"R")}})}
     SM=r[0]||{};var cur=(r[1]&&r[1].rows&&r[1].rows.length)?r[1]:CURD;
     if(!cur||!cur.rows||!cur.rows.length){$("cbody").innerHTML='<div class="card">No current data loaded. Upload the Excel files first.</div>';return}
     var rows=Array.isArray(cur.rows)?cur.rows:Object.keys(cur.rows).map(function(x){return cur.rows[x]});
@@ -1928,19 +1936,19 @@ function cmpRun(){
     }
     CA=sa;CB=CURR.rows;
     var all=CA.concat(CB,LEND||[]),keep=function(id,k){var v=$(id).value,s=Array.from(new Set(all.map(function(x){return x[k]}))).sort();$(id).innerHTML='<option value="">All</option>'+s.map(function(x){return'<option>'+esc(x)+'</option>'}).join("");if(s.indexOf(v)>=0)$(id).value=v};
-    keep("cmBr","branch");keep("cmOf","mkt");keep("cmDe","desc");CF="";TBL={};cmpRender()
+    keep("cmBr","branch");keep("cmOf","mkt");keep("cmDe","desc");keep("cmEq","eq");CF="";TBL={};cmpRender()
   }).catch(function(e){console.error(e);$("cbody").innerHTML='<div class="card" style="color:var(--s3)"><b>Error:</b> '+esc(String(e&&e.message||e))+'</div>'})
 }
 $("cmA").onchange=cmpRun;
 $("cmGo").onclick=function(){SNAP={};cmpInit()};
-$("cmBr").onchange=$("cmOf").onchange=$("cmDe").onchange=$("cmGd").onchange=$("cmMo").onchange=$("cmLF").onchange=$("cmLT").onchange=$("cmLS").onchange=function(){CF="";TBL={};cmpRender()};
+$("cmBr").onchange=$("cmOf").onchange=$("cmDe").onchange=$("cmEq").onchange=$("cmGd").onchange=$("cmMo").onchange=$("cmLF").onchange=$("cmLT").onchange=$("cmLS").onchange=function(){CF="";TBL={};cmpRender()};
 $("cmXl").onclick=function(){cmpXl()};
 function mlab(k){var d=new Date(k+"-01T00:00:00Z");return isNaN(d)?k:d.toLocaleDateString("en-GB",{month:"short",year:"numeric",timeZone:"UTC"})}
 function cmpFilt(rows,skMo,skGd){
-  var b=$("cmBr").value,o=$("cmOf").value,d=$("cmDe").value,g=skGd?"":$("cmGd").value,mo=skMo?"":$("cmMo").value,cut="";
+  var b=$("cmBr").value,o=$("cmOf").value,d=$("cmDe").value,eq=$("cmEq").value,g=skGd?"":$("cmGd").value,mo=skMo?"":$("cmMo").value,cut="";
   if(g&&CURR){var x=new Date(CURR.key+"T00:00:00Z");if(g=="A"||g=="12")x.setUTCDate(1);x.setUTCMonth(x.getUTCMonth()-(g=="A"?12:+g));cut=x.toISOString().slice(0,10)}
   return rows.filter(function(r){
-    if(!mSel(b,r.branch))return false;if(!mSel(o,r.mkt))return false;if(!mSel(d,r.desc))return false;
+    if(!mSel(b,r.branch))return false;if(!mSel(o,r.mkt))return false;if(!mSel(d,r.desc))return false;if(!mSel(eq,r.eq||"(none)"))return false;
     var gd=String(r.grant||"").slice(0,10);
     if(g){if(!gd)return false;if(g=="A"?gd>=cut:gd<cut)return false}
     if(!mSel(mo,gd.slice(0,7)))return false;
@@ -2230,7 +2238,7 @@ $("cs").onclick=function(){
   if(!u.trim()){alert("Online storage turned off.");return}
   cget().then(function(j){alert(j&&j.rows?"Connected. Online data found: "+j.rows.length+" facilities.":"Connected (or no data online yet). Upload the Excel files to save online.")})
 };
-["br","mks","ds","sts","ib","cmBr","cmOf","cmDe","cmMo","bmBr","bmOf","bmDe","bmMo","duOf","duDe"].forEach(function(i){try{msel(i)}catch(e){console.error(e)}});
+["br","mks","ds","eqs","sts","ib","cmBr","cmOf","cmDe","cmEq","cmMo","bmBr","bmOf","bmDe","bmEq","bmMo","duOf","duDe"].forEach(function(i){try{msel(i)}catch(e){console.error(e)}});
 </script>
 <div class="logo-pop" id="logoPop" role="dialog" aria-label="Contact HNB Finance">
     <div class="lp-head">HNB <span>FINANCE</span> &middot; How can we help?</div>
