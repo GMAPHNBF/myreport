@@ -436,7 +436,7 @@ tr:hover td{background:rgba(37,170,225,0.07)}
 }
 
 </style>
-<style>.rbar{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap}.rbar>b{font-size:13px;margin-right:2px}.rbar button.rb{min-width:38px;padding:7px 12px;font-weight:700;border-radius:99px}.rbar button.rb.on{background:#7a5af8;color:#fff;border-color:#7a5af8}.rbar.m{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.rbar.m button.rb{min-width:0;padding:11px 0;border-radius:10px}.rbar button.rb{display:inline-flex;flex-direction:column;align-items:center;line-height:1.15;padding:4px 12px}.rbar button.rb .rc{font-size:10px;font-weight:600;opacity:.8}.rbar button.rb span{font-size:14px}.rbar.m button.rb{padding:6px 0}#dmb,#m_dm,.mg button.dm{background:#e00000 !important;color:#fff !important;border-color:#e00000;font-weight:700}#dmb.on,.mg button.dm:active{background:#b00000;border-color:#700000;box-shadow:0 0 0 3px rgba(224,0,0,.25)}</style>
+<style>.rbar{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap}.rbar>b{font-size:13px;margin-right:2px}.rbar button.rb{min-width:38px;padding:7px 12px;font-weight:700;border-radius:99px}.rbar button.rb.on{background:#7a5af8;color:#fff;border-color:#7a5af8}.rbar.m{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.rbar.m button.rb{min-width:0;padding:11px 0;border-radius:10px}.rbar button.rb{display:inline-flex;flex-direction:column;align-items:center;line-height:1.15;padding:4px 12px}.rbar button.rb .rc{font-size:10px;font-weight:600;opacity:.8}.rbar button.rb span{font-size:14px}.rbar.m button.rb{padding:6px 0}#dmb.on,.mg button.dm.on{background:#e00000 !important;color:#fff !important;border-color:#b00000 !important;font-weight:700;box-shadow:0 0 0 3px rgba(224,0,0,.25)}</style>
 </head>
 <body>
 <header>
@@ -1068,7 +1068,7 @@ function draw(){
   var fc=["mk","mks","br","ds","eqs","sts","ib","st","vt","fg","dn","q"].filter(function(i){return $(i).value}).length+Object.keys(bkSel).length;
   $("fcnt").textContent=fc+" active";
   $("pnb").className=$("npb").className="qb";
-  var dmo=$("fg").value==="DM",dmn=rA.filter(function(x){return x.dm}).length;$("dmb").className="qb dm"+(dmo?" on":"");$("dmb").textContent=(dmo?"\u2714 ":"")+"Dummy ("+fmt(dmn)+")";$("m_dm").textContent=(dmo?"\u2714 ":"")+"Dummy ("+fmt(dmn)+")";
+  var dmo=$("fg").value==="DM",dmn=rA.filter(function(x){return x.dm}).length;$("dmb").className="qb dm"+(dmo?" on":"");$("dmb").textContent=(dmo?"\u2714 ":"")+"Dummy ("+fmt(dmn)+")";$("m_dm").textContent=(dmo?"\u2714 ":"")+"Dummy ("+fmt(dmn)+")";$("m_dm").className="dm"+(dmo?" on":"");
   ({PN:"pnb",NP:"npb"}[$("fg").value]&&($({PN:"pnb",NP:"npb"}[$("fg").value]).className="qb on"));
   ["pn","np"].forEach(function(k){$("m_"+k).className=({PN:"pn",NP:"np"}[$("fg").value]==k)?"on":""});
   $("pnb").textContent=$("fg").value==="PN"?"✔ PNPL List (click: show all)":"PNPL List only";
