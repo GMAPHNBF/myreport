@@ -436,6 +436,7 @@ tr:hover td{background:rgba(37,170,225,0.07)}
 }
 
 </style>
+<style>.rbar{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap}.rbar>b{font-size:13px;margin-right:2px}.rbar button.rb{min-width:38px;padding:7px 12px;font-weight:700;border-radius:99px}.rbar button.rb.on{background:#7a5af8;color:#fff;border-color:#7a5af8}.rbar.m{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.rbar.m button.rb{min-width:0;padding:11px 0;border-radius:10px}.rbar button.rb{display:inline-flex;flex-direction:column;align-items:center;line-height:1.15;padding:4px 12px}.rbar button.rb .rc{font-size:10px;font-weight:600;opacity:.8}.rbar button.rb span{font-size:14px}.rbar.m button.rb{padding:6px 0}#dmb,#m_dm,.mg button.dm{background:#e00000 !important;color:#fff !important;border-color:#e00000;font-weight:700}#dmb.on,.mg button.dm:active{background:#b00000;border-color:#700000;box-shadow:0 0 0 3px rgba(224,0,0,.25)}</style>
 </head>
 <body>
 <header>
@@ -492,7 +493,7 @@ tr:hover td{background:rgba(37,170,225,0.07)}
 <button class="fab" id="fab">&#9776; Menu</button>
 <div class="sheet" id="sheet"><div class="sh"><div class="t"><b>Menu</b><button id="sx">&#10005; Close</button></div>
 <h5>Navigate</h5><div class="mg"><a href="https://gmaphnbf.github.io/HNBFGMAP/" rel="noopener">&#8962; Home</a><button data-m="up">&#8679; Upload data</button><button data-m="cmpb">&#8644; Compare dates</button><button data-m="bmb">&#128200; Bucket Movement</button><button data-m="look">&#128269; Fac No search</button><button data-m="flt">&#9776; Filters</button><button data-m="ch">&#9684; Stage chart</button><button data-m="npl">&#9201; NPL ratio</button><button data-m="off">&#128101; Officer summary</button><button data-m="cus">&#9776; Customers</button></div>
-<h5>Quick lists</h5><div class="mg"><button id="m_pn" data-m="pnb">PNPL list</button><select id="m_rsel" style="grid-column:1/-1;padding:11px 6px;font-weight:600"><option value="">Rental list: All</option><option value="R1">1st Rental</option><option value="R2">2nd Rental</option><option value="R3">3rd Rental</option><option value="R4">4th Rental</option><option value="R5">5th Rental</option><option value="R6">6th Rental</option></select><button id="m_np" data-m="npb">Null Payment</button><button data-m="odb">&#9889; 1 Day Payment</button><button data-m="rs">&#8635; Clear filters</button></div>
+<h5>Quick lists</h5><div class="mg"><button id="m_pn" data-m="pnb">PNPL list</button><div id="m_rsel" class="rbar m" style="grid-column:1/-1"><b style="grid-column:1/-1;text-align:left;font-size:13px">Rental list</b><button type="button" data-v="" class="rb">All</button><button type="button" data-v="R1" class="rb" title="1st Rental">1</button><button type="button" data-v="R2" class="rb" title="2nd Rental">2</button><button type="button" data-v="R3" class="rb" title="3rd Rental">3</button><button type="button" data-v="R4" class="rb" title="4th Rental">4</button><button type="button" data-v="R5" class="rb" title="5th Rental">5</button><button type="button" data-v="R6" class="rb" title="6th Rental">6</button></div><button id="m_np" data-m="npb">Null Payment</button><button id="m_dm" data-m="dmb" class="dm">Dummy</button><button data-m="odb">&#9889; 1 Day Payment</button><button data-m="rs">&#8635; Clear filters</button></div>
 <h5>Download Excel</h5><div class="mg"><button data-m="e1">Filtered list</button><button data-m="e2">Officer summary</button><button data-m="e3">Bucket summary</button></div></div></div>
 
 <main>
@@ -516,9 +517,9 @@ tr:hover td{background:rgba(37,170,225,0.07)}
 <label>Done<select id="dn"><option value="">All</option><option value="1">Done</option><option value="0">Not Done</option></select></label></div></div>
 <div class="fb"><h4>Search &amp; PNPL Range</h4><div class="fr">
 <label>PNPL from<input type="number" id="p1" style="width:80px"></label><label>to<input type="number" id="p2" style="width:80px"></label>
-<label style="display:none">Flag<select id="fg"><option value="">All</option><option value="R1">1st Rental</option><option value="R2">2nd Rental</option><option value="R3">3rd Rental</option><option value="R4">4th Rental</option><option value="R5">5th Rental</option><option value="R6">6th Rental</option><option value="PN">PNPL</option><option value="NP">Null Payment</option><option value="OD">1 Day Payment</option><option value="ADV">Advance &gt; 0</option></select></label></div></div>
+<label style="display:none">Flag<select id="fg"><option value="">All</option><option value="R1">1st Rental</option><option value="R2">2nd Rental</option><option value="R3">3rd Rental</option><option value="R4">4th Rental</option><option value="R5">5th Rental</option><option value="R6">6th Rental</option><option value="PN">PNPL</option><option value="NP">Null Payment</option><option value="DM">Dummy</option><option value="OD">1 Day Payment</option><option value="ADV">Advance &gt; 0</option></select></label></div></div>
 </div>
-<div class="fb ql" style="margin-top:12px"><h4>Quick Lists</h4><div class="fr"><button id="pnb" class="qb">PNPL List only</button><select id="rsel" class="qb" style="padding:7px 12px;font-weight:600"><option value="">Rental list: All</option><option value="R1">1st Rental</option><option value="R2">2nd Rental</option><option value="R3">3rd Rental</option><option value="R4">4th Rental</option><option value="R5">5th Rental</option><option value="R6">6th Rental</option></select><button id="npb" class="qb">Null Payment</button><button id="odb" class="qb" style="border-color:#e8590c;color:#e8590c">&#9889; 1 Day Payment</button></div></div>
+<div class="fb ql" style="margin-top:12px"><h4>Quick Lists</h4><div class="fr"><button id="pnb" class="qb">PNPL List only</button><span id="rsel" class="rbar"><b>Rental:</b><button type="button" data-v="" class="rb">All</button><button type="button" data-v="R1" class="rb" title="1st Rental">1</button><button type="button" data-v="R2" class="rb" title="2nd Rental">2</button><button type="button" data-v="R3" class="rb" title="3rd Rental">3</button><button type="button" data-v="R4" class="rb" title="4th Rental">4</button><button type="button" data-v="R5" class="rb" title="5th Rental">5</button><button type="button" data-v="R6" class="rb" title="6th Rental">6</button></span><button id="npb" class="qb">Null Payment</button><button id="dmb" class="qb dm" title="No payment this month and last month">Dummy</button><button id="odb" class="qb" style="border-color:#e8590c;color:#e8590c">&#9889; 1 Day Payment</button></div></div>
 <div class="fb" style="margin-top:12px"><h4>Arrears Bucket (click to select)</h4><div class="chips" id="bk" style="margin-top:0"></div></div>
 <small class="mu" id="pnote"></small></div>
 <div class="card"><h3>Portfolio – Stage Percentage</h3><div id="dn3" class="g3"></div><h3 style="margin-top:14px">Portfolio Stage mix by Mkt Officer (%)</h3><div id="om2"></div></div>
@@ -896,6 +897,7 @@ function load(d){
     [4,5,6].forEach(function(n){var a=new Date(asAt.getFullYear(),asAt.getMonth()-n,1),b=new Date(asAt.getFullYear(),asAt.getMonth()-n+1,1);o["r"+n+"b"]=!!g0&&g0>=a&&g0<b}); /* granted 4/5/6 months ago */
     o.r1=r1calc(o);o.r2=r2calc(o);o.r3=r3calc(o);o.r4=r4calc(o);o.r5=r5calc(o);o.r6=r6calc(o);
     o.np=!(lp&&lp>=ms0&&(o.lpa==null||+o.lpa>0));
+    o.dm=!(lp&&lp>=pm0&&(o.lpa==null||+o.lpa>0)); /* Dummy = no payment this month AND last month */
     o.adv=+o.adv||0;
     return o;
   });
@@ -960,6 +962,7 @@ function filt(skipB){
     if(fg==="R6"&&!r.r6)return false;
     if(fg==="PN"&&!pn(r))return false;
     if(fg==="NP"&&!r.np)return false;
+    if(fg==="DM"&&!r.dm)return false;
     if(fg==="OD"){var oc=odCls(r);if(oc!=="N"&&oc!=="E")return false}
     if(fg==="ADV"&&!(r.adv>0))return false;
     var dd=!!done[r.fac];
@@ -1059,11 +1062,13 @@ function draw(){
   $("ot").innerHTML="<tr><th>Mkt Officer<th class=n>Customers<th class=n>Rental Arrears<th class=n>Total Arrears<th class=n>Portfolio<th class=n>Stage 1<th class=n>Stage 2<th class=n>Stage 3<th class=n>PNPL<th class=n>Done</tr>"+
     OS.map(function(o){return"<tr><td>"+o.Officer+"<td class=n>"+o.n+"<td class=n>"+fmt(o.r)+"<td class=n>"+fmt(o.t)+"<td class=n>"+fmt(o.p)+"<td class=n>"+o.s1+"<td class=n>"+o.s2+"<td class=n>"+o.s3+"<td class=n>"+o.pn+"<td class=n>"+o.d}).join("");
 
-  var rv=$("fg").value,rok=/^R[1-6]$/.test(rv)?rv:"";$("rsel").value=rok;$("rsel").className=rok?"qb on":"qb";$("m_rsel").value=rok;
+  var rv=$("fg").value,rok=/^R[1-6]$/.test(rv)?rv:"";var fgv=$("fg").value;$("fg").value="";var rA=filt(false);$("fg").value=fgv;var rcn={"":rA.length};for(var ri=1;ri<=6;ri++)rcn["R"+ri]=rA.filter(function(x){return x["r"+ri]}).length;
+  ["rsel","m_rsel"].forEach(function(i){Array.prototype.forEach.call($(i).querySelectorAll("button"),function(b){var v=b.getAttribute("data-v");b.className="rb"+(v===rok?" on":"");b.innerHTML='<small class="rc">'+fmt(rcn[v])+'</small><span>'+(v?v.slice(1):"All")+'</span>'})});
   $("npb").textContent=$("fg").value==="NP"?"✔ Null Payment":"Null Payment";
   var fc=["mk","mks","br","ds","eqs","sts","ib","st","vt","fg","dn","q"].filter(function(i){return $(i).value}).length+Object.keys(bkSel).length;
   $("fcnt").textContent=fc+" active";
   $("pnb").className=$("npb").className="qb";
+  var dmo=$("fg").value==="DM",dmn=rA.filter(function(x){return x.dm}).length;$("dmb").className="qb dm"+(dmo?" on":"");$("dmb").textContent=(dmo?"\u2714 ":"")+"Dummy ("+fmt(dmn)+")";$("m_dm").textContent=(dmo?"\u2714 ":"")+"Dummy ("+fmt(dmn)+")";
   ({PN:"pnb",NP:"npb"}[$("fg").value]&&($({PN:"pnb",NP:"npb"}[$("fg").value]).className="qb on"));
   ["pn","np"].forEach(function(k){$("m_"+k).className=({PN:"pn",NP:"np"}[$("fg").value]==k)?"on":""});
   $("pnb").textContent=$("fg").value==="PN"?"✔ PNPL List (click: show all)":"PNPL List only";
@@ -1124,7 +1129,7 @@ function setDone(f,v){if(v)done[f]=1;else delete done[f];try{localStorage.setIte
    EXCEL EXPORT
    ============================================================ */
 function dl(rows,name){var ws=XLSX.utils.json_to_sheet(rows),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Report");XLSX.writeFile(wb,name+".xlsx")}
-$("e1").onclick=function(){dl(CUR.map(function(r){return{"Fac No":r.fac,Branch:r.branch,Name:r.name,"Reg No":r.reg,Town:r.town,"Mkt Officer":r.mkt,Description:r.desc,"Equipment Description":r.eq||"",Status:r.st||"","Follow Up":r.fu,"Introducer By":r.ib||"",[TXT_ND]:r.nd,[TXT_PD]:r.pd,Stage:r.stage,Bucket:BK[r.b][0],"No Of O/S":r.nos,"Gross Rental":mrent(r),"Rental Arrears":r.rent,"Total Arrears":r.tot,Portfolio:r.port,Advance:r.adv,"Fac Age":r.last12?"Last 12 Months":"After 12 Months","1st Rental":r.r1?"Yes":"","Null Payment":r.np?"Yes":"","Last Paid Amt":r.lpa,"Fac Amount":r.fa||"","PNPL":pn(r)?"Yes":"",Done:done[r.fac]?"Yes":"","Grant Date":r.grant,"Last Paid":r.lpd,Tel:r.tel,"Omni Cust No":r.omni,Address:r.addr}}),({PN:"PNPL_List",R1:"1st_Rental_List",NP:"Null_Payment_List"}[$("fg").value]||"Arrears_Filtered"))};
+$("e1").onclick=function(){dl(CUR.map(function(r){return{"Fac No":r.fac,Branch:r.branch,Name:r.name,"Reg No":r.reg,Town:r.town,"Mkt Officer":r.mkt,Description:r.desc,"Equipment Description":r.eq||"",Status:r.st||"","Follow Up":r.fu,"Introducer By":r.ib||"",[TXT_ND]:r.nd,[TXT_PD]:r.pd,Stage:r.stage,Bucket:BK[r.b][0],"No Of O/S":r.nos,"Gross Rental":mrent(r),"Rental Arrears":r.rent,"Total Arrears":r.tot,Portfolio:r.port,Advance:r.adv,"Fac Age":r.last12?"Last 12 Months":"After 12 Months","1st Rental":r.r1?"Yes":"","Null Payment":r.np?"Yes":"","Dummy":r.dm?"Yes":"","Last Paid Amt":r.lpa,"Fac Amount":r.fa||"","PNPL":pn(r)?"Yes":"",Done:done[r.fac]?"Yes":"","Grant Date":r.grant,"Last Paid":r.lpd,Tel:r.tel,"Omni Cust No":r.omni,Address:r.addr}}),({PN:"PNPL_List",R1:"1st_Rental_List",NP:"Null_Payment_List"}[$("fg").value]||"Arrears_Filtered"))};
 $("e2").onclick=function(){dl(OS.map(function(o){return{"Mkt Officer":o.Officer,Customers:o.n,"Rental Arrears":o.r,"Total Arrears":o.t,Portfolio:o.p,"Stage 1":o.s1,"Stage 2":o.s2,"Stage 3":o.s3,PNPL:o.pn,Done:o.d}}),"MktOfficer_Summary")};
 $("e3").onclick=function(){dl(BS.map(function(x,i){return{Bucket:BK[i][0],Customers:x.length,"Rental Arrears":sum(x,"rent"),"Total Arrears":sum(x,"tot"),Portfolio:sum(x,"port")}}),"Bucket_Summary")};
 
@@ -1141,7 +1146,8 @@ $("pv").onclick=function(){if(page>0){page--;table(filt(false))}};
 $("nx").onclick=function(){page++;table(filt(false))};
 $("odb").onclick=function(){$("fg").value=$("fg").value==="OD"?"":"OD";page=0;draw()};
 $("pnb").onclick=function(){$("fg").value=$("fg").value==="PN"?"":"PN";page=0;draw()};
-["rsel","m_rsel"].forEach(function(i){$(i).onchange=function(){$("fg").value=this.value;page=0;draw();if(i=="m_rsel")$("sheet").classList.remove("on")}});
+["rsel","m_rsel"].forEach(function(i){$(i).onclick=function(e){var b=e.target.closest("button");if(!b)return;var v=b.getAttribute("data-v");if(v&&$("fg").value===v)v="";$("fg").value=v;page=0;draw();if(i=="m_rsel")$("sheet").classList.remove("on")}});
+$("dmb").onclick=function(){$("fg").value=$("fg").value==="DM"?"":"DM";page=0;draw()};
 $("npb").onclick=function(){$("fg").value=$("fg").value==="NP"?"":"NP";page=0;draw()};
 $("ftg").onclick=function(){document.querySelector(".fp").classList.toggle("open")};
 $("cl").onclick=function(e){var t=e.target;if(t.dataset&&t.dataset.f){setDone(t.dataset.f,t.checked);draw()}};
@@ -1155,7 +1161,7 @@ $("sheet").addEventListener("click",function(e){
   if(m=="up"){$("upb").click()}
   else if(m=="flt"){document.querySelector(".fp").classList.add("open");document.querySelector(".fp").scrollIntoView({behavior:"smooth"})}
   else if(MS[m]){var el=$(MS[m]);(el.closest(".card")||el).scrollIntoView({behavior:"smooth"});if(m=="look")$("fq").focus()}
-  else{$(m).click();close=(m=="odb"||m=="bmb"||m=="cmpb"||m=="e1"||m=="e2"||m=="e3"||m=="rs"||m=="pnb"||m=="npb")}
+  else{$(m).click();close=(m=="odb"||m=="bmb"||m=="cmpb"||m=="e1"||m=="e2"||m=="e3"||m=="rs"||m=="pnb"||m=="npb"||m=="dmb")}
   if(close)$("sheet").classList.remove("on")
 });
 
