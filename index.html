@@ -501,7 +501,6 @@ tr:hover td{background:rgba(37,170,225,0.07)}
 <div class="sres" id="sres"></div>
 <div class="card" id="info" style="border-left:4px solid var(--s2)"></div>
 <div class="card look" id="look"><h3>Fac No Search</h3><div class="f"><input id="fq" placeholder="Fac No (e.g. VF250201107747)" size="30"><button id="fgo" class="p">Check</button></div><div id="lres" class="mu" style="margin-top:8px">Type a Fac No and click Check to see its Stage, Arrears and Done status.</div></div>
-<div class="mu" style="margin:6px 0 10px;font-size:12.5px">&#128197; Month start file (Branch Wise RentalArrears of the 1st): <input type="file" id="msf" accept=".xlsx,.xls"> <span id="msi"></span></div>
 <div class="kpis" id="kpis"></div>
 <div class="card fp"><div class="fh"><div><b>&#9776; Filters</b> <span class="badge" id="fcnt">0 active</span><span class="badge" id="medi"></span></div><div class="f" style="gap:6px"><button id="ftg" class="ftg">Show / hide</button><button id="rs">&#8635; Clear all</button><button id="med" class="medb" title="Month end due: use Arrears Days (Branch Wise Rental Arrears) instead of NDIA for Stage / Bucket">&#128197; Month end due</button></div></div>
 <div class="fg3">
@@ -940,8 +939,8 @@ function odGap(){var a=asAt||new Date(),t=new Date(a.getFullYear(),a.getMonth(),
 function odCls(r){var p1=+$("p1").value||91,p2=+$("p2").value||(91+dim(new Date())),d=+r.pd||0,nw=d>=p1&&d<=p2,d1=+r.due===1,pj=d+odGap();
   if(nw)return d1?"X":"N";return d1&&pj>=p1&&pj<=p2?"E":""}
 function odc(r){return $("fg").value==="OD"&&odCls(r)==="E"}
-function filt(skipB){
-  var br=$("br").value,mks=$("mks").value,ds=$("ds").value,eqf=$("eqs").value,mk=$("mk").value.trim(),st=$("st").value,vt=$("vt").value,fg=$("fg").value,dn=$("dn").value,sts=$("sts").value,ib=$("ib").value,q=$("q").value.toLowerCase().trim();
+function filt(skipB,skipF){
+  var br=$("br").value,mks=$("mks").value,ds=$("ds").value,eqf=$("eqs").value,mk=$("mk").value.trim(),st=$("st").value,vt=$("vt").value,fg=skipF?"":$("fg").value,dn=$("dn").value,sts=$("sts").value,ib=$("ib").value,q=$("q").value.toLowerCase().trim();
   var any=Object.keys(bkSel).length;
   var qt=q?q.split(/\s+/).filter(Boolean):[];
   return R.filter(function(r){
@@ -976,18 +975,6 @@ function filt(skipB){
 }
 function sum(a,k){return a.reduce(function(s,r){return s+(+r[k]||0)},0)}
 
-var MSF=null;try{var _m=localStorage.getItem("msf_v1");if(_m)MSF=JSON.parse(_m)}catch(e){}
-function msfRead(f){var fr=new FileReader();fr.onload=function(){try{
-  var wb=XLSX.read(fr.result,{type:"array",cellDates:true}),g=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:""});
-  var z=function(x){return String(x==null?"":x).toLowerCase().replace(/[^a-z0-9]/g,"")},h=-1,i;
-  for(i=0;i<Math.min(g.length,30)&&h<0;i++)if(g[i].some(function(x){return z(x)=="facno"}))h=i;
-  if(h<0)throw new Error("FACNo column not found");
-  var c={},m={},n=0,at="";g[h].forEach(function(x,i){c[z(x)]=i});
-  g.slice(0,h).forEach(function(r){r.forEach(function(x){var q=/As at\s*:\s*(\d\d-\d\d-\d{4})/i.exec(String(x));if(q)at=q[1]})});
-  g.slice(h+1).forEach(function(r){var k=String(r[c.facno]||"").trim();if(k.length<8)return;m[k]={a:Math.round(+r[c.arrearsdays]||0),t:+r[c.totalarrears]||0,r:+r[c.rentalarrears]||0};n++});
-  MSF={m:m,n:n,at:at,name:f.name};try{localStorage.setItem("msf_v1",JSON.stringify(MSF))}catch(e){}
-  draw()}catch(e){$("msi").textContent="Error: "+e.message}};fr.readAsArrayBuffer(f)}
-document.addEventListener("change",function(e){if(e.target&&e.target.id=="msf"&&e.target.files[0])msfRead(e.target.files[0])});
 function draw(){
   setTimeout(medSync,0);
   try{sres()}catch(e){}
@@ -995,8 +982,8 @@ function draw(){
   $("pnote").textContent="PNPL = Arrears Days (Branch Wise Rental Arrears) "+$("p1").value+" – "+$("p2").value+" (91 + "+dim(new Date())+" days in month). Stage 1 = 0–30, Stage 2 = 31–90, Stage 3 = 91+ (NDIA)";
   Object.keys(bkSel).forEach(function(i){if(!bkOk(i))delete bkSel[i]});
   var a=filt(false),b=filt(true);
-  /* Month start = the separate "Month start file" if loaded, otherwise the month-end list as it is (tot0 / rent0 / ad) */
-  function SV(r){var q=MSF&&MSF.m[r.fac];if(MSF)return q?{a:q.a,t:q.t,r:q.r}:null;return +r.tot0>0?{a:Math.round(+r.ad||0),t:+r.tot0,r:+r.rent0}:null}
+  /* Month start = the month-end list (Branch Wise RentalArrears) as it is: tot0 / rent0 / ad */
+  function SV(r){return +r.tot0>0?{a:Math.round(+r.ad||0),t:+r.tot0,r:+r.rent0}:null}
   function sS(x,k){return x.reduce(function(t,r){return t+(SV(r)[k]||0)},0)}
   var A0=a.filter(function(r){return SV(r)});
   function dl(c,s){var d=Math.round((c-s)*100)/100;return d===0?"<em>no change</em>":'<em class="'+(d<0?"g":"r")+'">'+(d<0?"\u25BC ":"\u25B2 ")+fmt(Math.abs(d))+"</em>"}
@@ -1007,11 +994,10 @@ function draw(){
   MS["Rental Arrears"]=ms(sum(a,"rent"),sS(A0,"r"));
   [1,2,3].forEach(function(s){var x=a.filter(function(r){return r.stage==s}),y=A0.filter(function(r){return stage(SV(r).a)==s});MS["Stage "+s]=ms(sum(x,"tot"),sS(y,"t"),y.length+" \u2022 "+fmt(sS(y,"t")))});
   [1,2,3,4,5,6].forEach(function(n){MS["R"+n]=ms(a.filter(function(r){return r["r"+n]}).length,A0.filter(function(r){return r["r"+n+"b"]&&SV(r).r>0}).length)});
-  var pq=A0.filter(function(r){var d=SV(r).a;return d>=+$("p1").value&&d<=+$("p2").value});
+  var pq=filt(true,true).filter(function(r){var q=SV(r);return q&&q.a>=+$("p1").value&&q.a<=+$("p2").value}); /* ignores the flag / bucket filters, so the PNPL list or a bucket selection does not hide customers who left PNPL since month start */
   MS["PNPL"]=ms(a.filter(pn).length,pq.length,pq.length+" \u2022 "+fmt(sS(pq,"t")));
   var pt0=sum(a,"port"),np0=pt0?sum(A0.filter(function(r){return SV(r).a>=91}),"port")/pt0*100:0,np1=pt0?sum(a.filter(function(r){return r.days>=91}),"port")/pt0*100:0;
   MS["NPL Ratio (Portfolio)"]='<small class="ms">Month start: '+np0.toFixed(2)+'% &nbsp;<em class="'+(np1<=np0?"g":"r")+'">'+(np1<np0?"\u25BC ":np1>np0?"\u25B2 ":"")+Math.abs(np1-np0).toFixed(2)+"%</em></small>";
-  if($("msi"))$("msi").textContent=MSF?(MSF.name+" \u2022 as at "+(MSF.at||"-")+" \u2022 "+MSF.n+" facilities"):"not loaded (using the month-end list)";
   var k=[
     ["Customers",fmt(a.length),"#2457d6"],
     ["Total Arrears",fmt(sum(a,"tot")),"#d6453d"],
