@@ -17,7 +17,7 @@ main{padding:18px 22px;max-width:1500px;margin:auto}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
 .kpi{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;border-left:4px solid var(--pr)}
-.kpi b{display:block;font-size:20px;margin-top:2px}.kpi span{font-size:12px;color:var(--mu)}
+.kpi b{display:block;font-size:20px;margin-top:2px}.ms{display:block;font-size:11px;color:var(--mu);margin-top:4px}.ms em{font-style:normal;font-weight:700}.ms em.g{color:#2e9e6b}.ms em.r{color:#d6453d}.kpi span{font-size:12px;color:var(--mu)}
 button,select,input{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:7px 10px}
 button{cursor:pointer}button.p{background:var(--pr);color:#fff;border-color:var(--pr)}button:hover{filter:brightness(.95)}
 .f{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}.f label{display:flex;flex-direction:column;font-size:12px;color:var(--mu);gap:3px}
@@ -982,6 +982,18 @@ function draw(){
   $("pnote").textContent="PNPL = Arrears Days (Branch Wise Rental Arrears) "+$("p1").value+" – "+$("p2").value+" (91 + "+dim(new Date())+" days in month). Stage 1 = 0–30, Stage 2 = 31–90, Stage 3 = 91+ (NDIA)";
   Object.keys(bkSel).forEach(function(i){if(!bkOk(i))delete bkSel[i]});
   var a=filt(false),b=filt(true);
+  /* Month start = Branch Wise RentalArrears (month-end list) as it is: tot0 / rent0 / ad (arrears days) */
+  var A0=a.filter(function(r){return +r.tot0>0});
+  function dl(c,s){var d=Math.round((c-s)*100)/100;return d===0?"<em>no change</em>":'<em class="'+(d<0?"g":"r")+'">'+(d<0?"\u25BC ":"\u25B2 ")+fmt(Math.abs(d))+"</em>"}
+  function ms(c,s,t){return'<small class="ms">Month start: '+(t||fmt(s))+" &nbsp;"+dl(c,s)+"</small>"}
+  var MS={};
+  MS["Customers"]=ms(a.length,A0.length);
+  MS["Total Arrears"]=ms(sum(a,"tot"),sum(a,"tot0"));
+  MS["Rental Arrears"]=ms(sum(a,"rent"),sum(a,"rent0"));
+  [1,2,3].forEach(function(s){var x=a.filter(function(r){return r.stage==s}),y=A0.filter(function(r){return stage(Math.round(+r.ad||0))==s});MS["Stage "+s]=ms(sum(x,"tot"),sum(y,"tot0"),y.length+" \u2022 "+fmt(sum(y,"tot0")))});
+  [1,2,3,4,5,6].forEach(function(n){MS["R"+n]=ms(a.filter(function(r){return r["r"+n]}).length,a.filter(function(r){return r["r"+n+"b"]&&+r.rent0>0}).length)});
+  var pt0=sum(a,"port"),np0=pt0?sum(A0.filter(function(r){return Math.round(+r.ad||0)>=91}),"port")/pt0*100:0,np1=pt0?sum(a.filter(function(r){return r.days>=91}),"port")/pt0*100:0;
+  MS["NPL Ratio (Portfolio)"]='<small class="ms">Month start: '+np0.toFixed(2)+'% &nbsp;<em class="'+(np1<=np0?"g":"r")+'">'+(np1<np0?"\u25BC ":np1>np0?"\u25B2 ":"")+Math.abs(np1-np0).toFixed(2)+"%</em></small>";
   var k=[
     ["Customers",fmt(a.length),"#2457d6"],
     ["Total Arrears",fmt(sum(a,"tot")),"#d6453d"],
@@ -1003,7 +1015,7 @@ function draw(){
   k.push(["6th Rental (Granted 6 months ago, arrears)",a.filter(function(r){return r.r6}).length,"#7a5af8"]);
   k.push(["Null Payment (this month)",a.filter(function(r){return r.np}).length+" • "+fmt(sum(a.filter(function(r){return r.np}),"tot")),"#7a5af8"]);
   k.push(["Done",a.filter(function(r){return done[r.fac]}).length+" / "+a.length,"#2457d6"]);
-  $("kpis").innerHTML=k.map(function(x){return'<div class="kpi" style="border-left-color:'+x[2]+'"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>'}).join("");
+  $("kpis").innerHTML=k.map(function(x){var m=/^(\d)(st|nd|rd|th) Rental/.exec(x[0]),h=MS[m?"R"+m[1]:x[0]]||"";return'<div class="kpi" style="border-left-color:'+x[2]+'"><span>'+x[0]+'</span><b>'+x[1]+'</b>'+h+'</div>'}).join("");
   $("bk").innerHTML=BK.map(function(x,i){return'<span class="chip'+(bkSel[i]?" on":"")+(bkOk(i)?"":" dis")+'" data-i="'+i+'">'+x[0]+'</span>'}).join("");
   var mx=Math.max.apply(null,[1].concat([1,2,3].map(function(s){return sum(a.filter(function(r){return r.stage==s}),"port")})));
   $("c1").innerHTML=[1,2,3].map(function(s){
