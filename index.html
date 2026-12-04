@@ -992,6 +992,8 @@ function draw(){
   MS["Rental Arrears"]=ms(sum(a,"rent"),sum(a,"rent0"));
   [1,2,3].forEach(function(s){var x=a.filter(function(r){return r.stage==s}),y=A0.filter(function(r){return stage(Math.round(+r.ad||0))==s});MS["Stage "+s]=ms(sum(x,"tot"),sum(y,"tot0"),y.length+" \u2022 "+fmt(sum(y,"tot0")))});
   [1,2,3,4,5,6].forEach(function(n){MS["R"+n]=ms(a.filter(function(r){return r["r"+n]}).length,a.filter(function(r){return r["r"+n+"b"]&&+r.rent0>0}).length)});
+  var pq=A0.filter(function(r){var d=Math.round(+r.ad||0);return d>=+$("p1").value&&d<=+$("p2").value});
+  MS["PNPL"]=ms(a.filter(pn).length,pq.length,pq.length+" \u2022 "+fmt(sum(pq,"tot0")));
   var pt0=sum(a,"port"),np0=pt0?sum(A0.filter(function(r){return Math.round(+r.ad||0)>=91}),"port")/pt0*100:0,np1=pt0?sum(a.filter(function(r){return r.days>=91}),"port")/pt0*100:0;
   MS["NPL Ratio (Portfolio)"]='<small class="ms">Month start: '+np0.toFixed(2)+'% &nbsp;<em class="'+(np1<=np0?"g":"r")+'">'+(np1<np0?"\u25BC ":np1>np0?"\u25B2 ":"")+Math.abs(np1-np0).toFixed(2)+"%</em></small>";
   var k=[
