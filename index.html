@@ -863,7 +863,7 @@ function r4calc(o){return !!o.r4b&&+o.rent>0}
 function r5calc(o){return !!o.r5b&&+o.rent>0}
 function r6calc(o){return !!o.r6b&&+o.rent>0}
 function r1calc(o){return !!o.r1b&&+o.rent>0&&(MED||dueArrived(o))}
-function dueArrived(o){var x=+o.due;if(!(x>0))return true;var t=new Date(),day=t.getDate(),last=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();return x<=day||(day===last&&x>last)}
+function dueArrived(o){var x=+o.due;if(!(x>0))return true;var t=asAt||new Date(),day=t.getDate(),last=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();return x<=day||(day===last&&x>last)}
 /* The Branch Wise RentalArrears report is run "As at" month-end, so it already counts the rental(s) not yet due today.
    Destinity NRIA = rentals in arrears today. Remove the not-yet-due rentals (nos - NRIA, rounded) from
    Rental Arrears / Total Arrears / No Of O/S when "Month end due" is OFF. ON = report as it is. */
@@ -889,7 +889,7 @@ function load(d){
     o.b=bidx(o.days);
     var m=/^[A-Za-z]{2}(\d{2})(\d{2})/.exec(o.fac||""),gd=o.grant?new Date(o.grant):(m?new Date(2000+ +m[1],+m[2]-1,1):null);
     o.last12=gd?gd>=cut:false;
-    var pm0=new Date(asAt.getFullYear(),asAt.getMonth()-1,1),ms0=new Date(asAt.getFullYear(),asAt.getMonth(),1),g0=o.grant?new Date(o.grant):null,lp=o.lpd?new Date(o.lpd):null;
+    var pm0=new Date(asAt.getFullYear(),asAt.getMonth()-1,1),ms0=new Date(asAt.getFullYear(),asAt.getMonth(),1),g0=o.grant?new Date(o.grant):(m&&+m[2]>=1&&+m[2]<=12?new Date(2000+ +m[1],+m[2]-1,1):null),lp=o.lpd?new Date(o.lpd):null;
     o.r1b=!!g0&&g0>=pm0&&g0<ms0; /* granted last month */
     var pm2=new Date(asAt.getFullYear(),asAt.getMonth()-2,1),pm3=new Date(asAt.getFullYear(),asAt.getMonth()-3,1);
     o.r2b=!!g0&&g0>=pm2&&g0<pm0; /* granted 2 months ago */
