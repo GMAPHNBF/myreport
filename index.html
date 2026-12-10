@@ -862,7 +862,9 @@ function r3calc(o){return !!o.r3b&&+o.rent>0}
 function r4calc(o){return !!o.r4b&&+o.rent>0}
 function r5calc(o){return !!o.r5b&&+o.rent>0}
 function r6calc(o){return !!o.r6b&&+o.rent>0}
-function r1calc(o){return !!o.r1b&&+o.rent>0&&(MED||dueArrived(o))}
+function dueToday(o){var x=+o.due;if(!(x>0))return false;var t=asAt||new Date(),day=t.getDate(),last=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();return x===day||(day===last&&x>last)}
+/* 1st Rental: due day arrived + arrears. A facility whose 1st rental falls due TODAY stays in the list while the report still shows an unpaid rental (rent0>0), even if the NRIA adjustment has removed that not-yet-counted rental from Rental Arrears. */
+function r1calc(o){if(!o.r1b)return false;if(MED)return +o.rent>0;return dueArrived(o)&&(+o.rent>0||(dueToday(o)&&+o.rent0>0))}
 function dueArrived(o){var x=+o.due;if(!(x>0))return true;var t=asAt||new Date(),day=t.getDate(),last=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();return x<=day||(day===last&&x>last)}
 /* The Branch Wise RentalArrears report is run "As at" month-end, so it already counts the rental(s) not yet due today.
    Destinity NRIA = rentals in arrears today. Remove the not-yet-due rentals (nos - NRIA, rounded) from
