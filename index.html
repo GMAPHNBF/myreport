@@ -729,10 +729,18 @@ function omsg(fac){
   var dueDay     = r && +r.due > 0 ? "Day " + r.due : "-";
   var totalArr   = r ? fmt(r.tot) : "-";
   var custName   = r ? r.name : "-";
+  var vehNo      = "-";
+  if (r && r.reg) {
+    var rg = String(r.reg).trim().toUpperCase();
+    // keep only the last part, e.g. "SP BLP-7978" -> "BLP-7978"
+    var mt = rg.match(/([A-Z]{1,3}|\d{1,3})[\s-]*(\d{4})\s*$/);
+    vehNo = mt ? mt[1] + "-" + mt[2] : rg;
+  }
   
   return "CDMA \uD83C\uDFE7\u0DC4\u0DDD Online\uD83D\uDCF2 *HNBF* වාරිකය ගෙවිමේ දී \n"+
   "\uD83D\uDED1පහත කරුණු අනුගමනය කරන්න\uD83D\uDED1\n\n"+
-  "*FAC NO* : *"+fac+"*\n\n"+
+  "*FAC NO* : *"+fac+"*\n"+
+  "\uD83D\uDE97 *VEHICLE NO* : *"+vehNo+"*\n\n"+
   "*CUSTOMER DETAILS*\uD83D\uDCCB\n"+
   "\uD83D\uDC64 Name : "+custName+"\n"+
   "\uD83D\uDCB0 Gross Rental : *"+grossRental+"*\n"+
@@ -740,7 +748,7 @@ function omsg(fac){
   "\uD83D\uDD34 Total Arrears : *"+totalArr+"*\n\n"+
   "*BANK DETAILS*\uD83C\uDFE6\n\n1\uFE0F\u20E3H N B\n     ACOUNT NO-147010079340\n\n\n"+
   "\uD83D\uDC4B(_හැකි සෑම විටම HNB \uD83C\uDFE6ගිණුමට මුදල් \uD83D\uDCB0බැර කිරීම අපහට වඩාත් පහසුවෙ_.)\n\n"+
-  "\uD83D\uDED1*\uD83D\uDCB0මුදල් ගෙවීමේදී (REMARK)සඳහා ඉහත \u261D\uFE0Fඅංකය(VF) යෙදීම අනිවාර්ය වේ\u2705.*\n\n"+
+  "\uD83D\uDED1*\uD83D\uDCB0මුදල් ගෙවීමේදී (REMARK) සඳහා \uD83D\uDE97වාහන අංකය හෝ VF/LF අංකය යෙදීම අනිවාර්ය වේ\u2705.*\n\n"+
   "මුදල් ගෙවීමෙන් පසු _screenshot_\uD83D\uDCF8\nඑවීම මගින් ගෙවීම තහවුරු කර ගැනීමට පහසුවෙ."
 }
 var OMC="";
