@@ -679,7 +679,7 @@ function msShow(v){return v?v.split(MSEP).join(", "):""}
 })();
 
 var BK=[["0 Bucket",0,0],["1 to 30",1,30],["31 to 60",31,60],["61 to 90",61,90],["91 to 120",91,120],["121 to 150",121,150],["151 to 180",151,180],["181 & Above",181,1e9]];
-var R=[],asAt=null,bkSel={},page=0,sortK="days",sortD=-1,done={};
+var NG=[],R=[],asAt=null,bkSel={},page=0,sortK="days",sortD=-1,done={};
 try{done=JSON.parse(localStorage.getItem("arr_done")||"{}")}catch(e){}
 var fmt=function(x){return Number(x||0).toLocaleString("en-LK",{maximumFractionDigits:0})};
 var stage=function(d){return d>=91?3:d>=31?2:1};
@@ -704,26 +704,50 @@ function hl(t,re){
   while((m=re.exec(t))){if(!m[0]){re.lastIndex++;continue}o+=esc(t.slice(i,m.index))+"<mark>"+esc(m[0])+"</mark>";i=m.index+m[0].length}
   return o+esc(t.slice(i))
 }
-function sres(){
+function sresArr(){
   var box=$("sres"),q=$("q").value.toLowerCase().trim();
-  if(!q||typeof R=="undefined"||!R||!R.length){box.innerHTML="";return}
-  var qt=q.split(/\s+/).filter(Boolean),a=R.filter(function(r){return qmatch(r,qt)}).sort(function(x,y){return y.tot-x.tot});
+  if(!q||typeof R=="undefined"||!R||!(R.length+NG.length)){box.innerHTML="";return}
+  var qt=q.split(/\s+/).filter(Boolean),a=R.concat(NG).filter(function(r){return qmatch(r,qt)}).sort(function(x,y){return y.tot-x.tot});
   if(!a.length){box.innerHTML='<div class="none">No customer found for “'+esc(q)+'”.</div>';return}
   var re=new RegExp(qt.map(function(w){return w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}).join("|"),"gi"),MAXR=24;
   box.innerHTML='<div class="sh2"><span>&#128269; '+a.length+' result'+(a.length>1?"s":"")+'</span><span class="mu" style="font-weight:400;font-size:13px">Total Arrears '+fmt(sum(a,"tot"))+' • Portfolio '+fmt(sum(a,"port"))+'</span></div><div class="grid">'+
   a.slice(0,MAXR).map(function(r){
     var dd=done[r.fac];
-    return'<div class="rc'+(dd?" dn":"")+'" data-s="'+r.stage+'"><div class="h"><div><div class="fn">'+hl(r.fac,re)+'</div><div class="nm">'+hl(r.name,re)+'</div></div><div style="text-align:right"><span class="tag s'+r.stage+'">Stage '+r.stage+'</span><div style="margin-top:5px">'+(r.r1?'<span class="tag fl">1st Rental</span> ':"")+(r.r2?'<span class="tag fl">2nd Rental</span> ':"")+(r.r3?'<span class="tag fl">3rd Rental</span> ':"")+(r.r4?'<span class="tag fl">4th Rental</span> ':"")+(r.r5?'<span class="tag fl">5th Rental</span> ':"")+(r.r6?'<span class="tag fl">6th Rental</span> ':"")+(r.np?'<span class="tag fl">NoPay</span> ':"")+(pn(r)?'<span class="tag fl">PNPL</span>':"")+'</div></div></div>'+
+    return'<div class="rc'+(dd?" dn":"")+'" data-s="'+r.stage+'"><div class="h"><div><div class="fn">'+hl(r.fac,re)+'</div><div class="nm">'+hl(r.name,re)+'</div></div><div style="text-align:right"><span class="tag s'+r.stage+'">Stage '+r.stage+'</span><div style="margin-top:5px">'+(r.r1?'<span class="tag fl">1st Rental</span> ':"")+(r.r2?'<span class="tag fl">2nd Rental</span> ':"")+(r.r3?'<span class="tag fl">3rd Rental</span> ':"")+(r.r4?'<span class="tag fl">4th Rental</span> ':"")+(r.r5?'<span class="tag fl">5th Rental</span> ':"")+(r.r6?'<span class="tag fl">6th Rental</span> ':"")+(r.np?'<span class="tag fl">NoPay</span> ':"")+(pn(r)?'<span class="tag fl">PNPL</span>':"")+(isNewGrant(r)?' <span class="tag fl">This month grant</span>':"")+'</div></div></div>'+
     '<div class="g"><div><span>'+LBL_ND+'</span>'+r.nd+' ('+BK[r.b][0]+')</div><div><span>'+LBL_PD+'</span>'+r.pd+'</div><div><span>Total Arrears</span><b>'+fmt(r.tot)+'</b></div><div><span>Rental Arrears</span><b>'+fmt(r.rent)+'</b></div><div><span>'+mrentLbl(r)+'</span><b>'+mrentTxt(r)+'</b></div><div><span>Fac Amount</span>'+(+r.fa>0?fmt(r.fa):'-')+'</div><div><span>No Of O/S (rentals)</span>'+fmt(r.nos)+'</div><div><span>Rental Due Day</span>'+(+r.due>0?'Day '+r.due:'-')+'</div><div><span>Grant Date</span>'+esc(r.grant?String(r.grant).slice(0,10):'-')+'</div><div><span>Portfolio</span>'+fmt(r.port)+'</div><div><span>Advance</span>'+fmt(r.adv)+'</div><div><span>Mkt Officer</span>'+hl(r.mkt,re)+'</div><div><span>Branch</span>'+hl(r.branch,re)+'</div><div><span>Reg No</span>'+hl(r.reg||"-",re)+'</div><div><span>Omni Cust No</span>'+hl(r.omni||"-",re)+'</div><div><span>Last Paid</span>'+esc(r.lpd||"-")+'</div><div><span>Last Paid Amt</span>'+fmt(r.lpa)+'</div><div style="grid-column:1/-1"><span>Address</span>'+hl(r.addr||"-",re)+'</div><div style="grid-column:1/-1"><span>Tel</span><div class="duw">'+duCall(r.tel)+'</div></div></div>'+
     '<label><input type="checkbox" data-sd="'+esc(r.fac)+'"'+(dd?" checked":"")+'> Done</label> <button class="omb" data-om="'+esc(r.fac)+'">&#128241; Online message</button>'+nbtn(r.fac)+'</div>'
   }).join("")+'</div>'+(a.length>MAXR?'<div class="mu" style="margin:8px 2px 0">Showing the first '+MAXR+' of '+a.length+'. Type more to narrow down, or see the full list below.</div>':"");
+}
+/* Settled / other facilities that are not in the arrears list: from the saved Destinity_LE_DailySummary data */
+var ALLD=null;
+function allLoad(){
+  if(ALLD!==null||!ccfg().url)return;
+  ALLD=[];
+  sget("lending").then(function(j){
+    if(!j||!j.rows){ALLD=null;return}
+    ALLD=(Array.isArray(j.rows)?j.rows:Object.keys(j.rows).map(function(k){return j.rows[k]})).filter(Boolean);
+    sres();
+  });
+}
+function sres(){
+  sresArr();
+  var q=$("q").value.toLowerCase().trim();if(!q)return;
+  allLoad();if(!ALLD||!ALLD.length)return;
+  var qt=q.split(/\s+/).filter(Boolean),have={};R.concat(NG).forEach(function(r){have[r.fac]=1});
+  var a=ALLD.filter(function(z){var x=z.x||{};return !have[z.f]&&qmatch({fac:z.f,name:z.n,reg:x.rg,omni:x.om,mkt:z.m,branch:z.b,desc:z.d,eq:z.e},qt)});
+  if(!a.length)return;
+  var box=$("sres"),none=box.querySelector(".none");if(none)box.innerHTML="";
+  var cell=function(l,v){return'<div><span>'+l+'</span>'+esc(v||"-")+'</div>'};
+  box.insertAdjacentHTML("beforeend",'<div class="sh2"><span>&#128269; '+a.length+' settled / other (Destinity)</span></div><div class="grid">'+a.slice(0,24).map(function(z){var x=z.x||{};
+    return'<div class="rc"><div class="h"><div><div class="fn">'+esc(z.f)+'</div><div class="nm">'+esc(z.n)+'</div></div><span class="tag fl">'+esc(z.t||(z.s?"Settled":"-"))+'</span></div><div class="g">'+
+    cell("Sub Status",x.ss)+cell("Description",z.d)+cell("Equipment",z.e)+cell("Vehicle",x.vh)+cell("Reg No",x.rg)+cell("Facility Amount",x.fa?fmt(x.fa):"")+cell("Portfolio",fmt(z.p))+cell("Grant Date",z.g)+cell("Maturity Date",x.md)+cell("Close Date",x.cd)+cell("Last Paid",x.lp)+cell("Mkt Officer",z.m)+cell("Branch",z.b)+cell("Omni Cust No",x.om)+'</div></div>'}).join("")+'</div>'+(a.length>24?'<div class="mu">Showing the first 24 of '+a.length+'. Type more to narrow down.</div>':""));
 }
 $("sres").addEventListener("change",function(e){var t=e.target;if(t.hasAttribute&&t.hasAttribute("data-sd")){setDone(t.getAttribute("data-sd"),t.checked);draw()}});
 
 /* ===== ONLINE MESSAGE (payment instructions per Fac No) ===== */
 function omsg(fac){
   // Find the customer record
-  var r = R.filter(function(x){return x.fac === fac})[0];
+  var r = R.concat(NG).filter(function(x){return x.fac === fac})[0];
   
   var grossRental = r ? mrentTxt(r) : "-";
   var dueDay     = r && +r.due > 0 ? "Day " + r.due : "-";
@@ -892,7 +916,7 @@ function arrAdj(o){
 function load(d){
   CURD=d;META=d.meta||{};asAt=d.asAt?new Date(d.asAt):new Date();
   var cut=new Date(asAt.getFullYear(),asAt.getMonth()-12,1); /* Last 12 months = the 12 full months before this month (e.g. 2025-11-01 to 2026-10-31) */
-  EXC=0;R=d.rows.filter(function(r){if(r&&isNewGrant(r)){EXC++;return false}return !!r}).map(function(r){
+  var prep=function(r){
     var o=Object.assign({},r);
     o.rent0=+r.rent||0;o.tot0=+r.tot||0;o.nos0=+r.nos||0;arrAdj(o);
     o.mkt=onm(r.mkt);
@@ -914,7 +938,10 @@ function load(d){
     o.dm=!(lp&&lp>=pm0&&(o.lpa==null||+o.lpa>0))&&["P","S"].indexOf(stCat(o.st))<0; /* Dummy = no payment this month AND last month; Repossessed / Settled(Completed) facilities excluded */
     o.adv=+o.adv||0;
     return o;
-  });
+  };
+  /* NG = this month's grants: search only, not counted in totals */
+  NG=d.rows.filter(function(r){return r&&isNewGrant(r)}).map(prep);EXC=NG.length;
+  R=d.rows.filter(function(r){return r&&!isNewGrant(r)}).map(prep);
   $("p1").value=91;$("p2").value=91+dim(new Date());
   var ms=Array.from(new Set(R.map(function(r){return r.mkt||"(none)"}))).sort();
   $("ds").innerHTML='<option value="">All</option>'+Array.from(new Set(R.map(function(r){return r.desc||"(none)"}))).sort().map(function(m){return"<option>"+m+"</option>"}).join("");
@@ -1146,8 +1173,8 @@ function table(a){
    LOOKUP
    ============================================================ */
 function look(){
-  var q=$("fq").value.trim().toUpperCase(),r=R.filter(function(x){return(x.fac||"").toUpperCase()===q})[0];
-  if(!r)r=R.filter(function(x){return(x.fac||"").toUpperCase().indexOf(q)>=0})[0];
+  var q=$("fq").value.trim().toUpperCase(),r=R.concat(NG).filter(function(x){return(x.fac||"").toUpperCase()===q})[0];
+  if(!r)r=R.concat(NG).filter(function(x){return(x.fac||"").toUpperCase().indexOf(q)>=0})[0];
   if(!q||!r){$("lres").innerHTML="Fac No not found in the arrears report.";return}
   $("lres").innerHTML='<b>'+r.fac+'</b> – '+r.name+' <span class="tag s'+r.stage+'">Stage '+r.stage+'</span> '+(r.r1?'<span class="tag fl">1st Rental</span> ':"")+(r.r2?'<span class="tag fl">2nd Rental</span> ':"")+(r.r3?'<span class="tag fl">3rd Rental</span> ':"")+(r.r4?'<span class="tag fl">4th Rental</span> ':"")+(r.r5?'<span class="tag fl">5th Rental</span> ':"")+(r.r6?'<span class="tag fl">6th Rental</span> ':"")+(r.np?'<span class="tag fl">Null Payment</span> ':"")+(pn(r)?'<span class="tag fl">PNPL</span> ':"")+
   '<div class="r"><div><span>'+LBL_ND+'</span>'+r.nd+' ('+BK[r.b][0]+')</div><div><span>'+LBL_PD+'</span>'+r.pd+'</div><div><span>Rental Arrears</span>'+fmt(r.rent)+'</div><div><span>Total Arrears</span>'+fmt(r.tot)+'</div><div><span>Fac Amount</span>'+(+r.fa>0?fmt(r.fa):'-')+'</div><div><span>No of O/S</span>'+(+r.nos).toFixed(2)+'</div><div><span>Portfolio</span>'+fmt(r.port)+'</div><div><span>Advance</span>'+fmt(r.adv)+'</div><div><span>Description</span>'+(r.desc||"-")+'</div><div><span>Branch</span>'+(r.branch||"-")+'</div><div><span>Mkt Officer</span>'+r.mkt+'</div><div><span>Fac Age</span>'+(r.last12?"Last 12 Months":"After 12 Months")+'</div><div><span>Done?</span><label><input type=checkbox id="ld" '+(done[r.fac]?"checked":"")+'> Done</label></div></div>';
@@ -1273,7 +1300,8 @@ function destRows(g,h,c,pm,LEND,LMETA){
     var gv=gc?toIso(r[c[gc]]):"";
     if(!gc){var fm=/^[A-Za-z]{2}(\d{2})(\d{2})/.exec(f);if(fm&&+fm[2]>=1&&+fm[2]<=12)gv="20"+fm[1]+"-"+fm[2]+"-01"}
     var av=ac?(+r[c[ac]]||0):pv,tx=stx;
-    LEND[f]={e:nm(r[eqi]),n:(nc?nm(r[c[nc]]):""),f:f,m:onm(fo||(mo?nm(r[c[mo]]):"")),b:bn,d:ds0,g:gv,a:av,p:pv,t:tx,s:(tx?stCat(tx)!="R":pv<=0)?1:0}
+    LEND[f]={e:nm(r[eqi]),n:(nc?nm(r[c[nc]]):""),f:f,m:onm(fo||(mo?nm(r[c[mo]]):"")),b:bn,d:ds0,g:gv,a:av,p:pv,t:tx,s:(tx?stCat(tx)!="R":pv<=0)?1:0,
+      x:(function(){var v=function(k){return c[k]!=null?nm(r[c[k]]):""},d=function(k){return c[k]!=null?dIso(r[c[k]]):""};return{rg:v("Vehicle Registration No"),vh:(v("Make")+" "+v("Modle")).trim(),fa:c["Facility Amount"]!=null?n0(r[c["Facility Amount"]]):0,om:omc?nm(r[c[omc]]):"",ss:v("Sub Status"),cd:d("Close Date"),md:d("Mat Date"),lp:d("Last Receipt Paid Date")}})()}
   })
 }
 function saveLending(arr,meta){
@@ -1282,7 +1310,7 @@ function saveLending(arr,meta){
     var old=j&&j.rows?(Array.isArray(j.rows)?j.rows:Object.keys(j.rows).map(function(k){return j.rows[k]})):[],m={};
     old.forEach(function(x){if(x&&x.f)m[x.f]=x});arr.forEach(function(x){m[x.f]=x});
     var all=Object.keys(m).map(function(k){return m[k]});
-    return sput("lending",{ts:Date.now(),meta:meta,rows:all}).then(function(st){return st=="ok"?{st:"ok",n:all.length,fresh:arr.length,meta:meta}:{st:st}})
+    return sput("lending",{ts:Date.now(),meta:meta,rows:all}).then(function(st){if(st=="ok")ALLD=null;return st=="ok"?{st:"ok",n:all.length,fresh:arr.length,meta:meta}:{st:st}})
   })
 }
 function lendNote(r){
